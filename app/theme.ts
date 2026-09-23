@@ -28,26 +28,28 @@ declare module 'styled-components' {
   export interface DefaultTheme extends Theme {}
 }
 
+// Simplistic palette: deep slate base, single sky accent, soft neutrals.
+// Glassmorphism comes from translucent surfaces + blur in components.
 export const theme: Theme = {
   colors: {
-    background: '#0a0a0a',
-    surface: 'rgba(255, 255, 255, 0.05)',
-    primary: '#00d4ff',
-    secondary: '#ff00ff',
-    accent: '#00ffcc',
-    text: '#ffffff',
-    textSecondary: 'rgba(255, 255, 255, 0.7)',
+    background: '#0a0e13',
+    surface: 'rgba(148, 163, 184, 0.08)',
+    primary: '#38bdf8',
+    secondary: '#94a3b8',
+    accent: '#2dd4bf',
+    text: '#f1f5f9',
+    textSecondary: 'rgba(203, 213, 225, 0.72)',
   },
   fonts: {
     main: "'Inter', sans-serif",
     heading: "'Inter', sans-serif",
   },
   shadows: {
-    glow: '0 0 20px rgba(0, 212, 255, 0.3)',
-    card: '0 8px 32px rgba(0, 0, 0, 0.3)',
+    glow: '0 0 24px rgba(56, 189, 248, 0.28)',
+    card: '0 18px 50px rgba(0, 0, 0, 0.42)',
   },
   gradients: {
-    hero: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-    button: 'linear-gradient(45deg, #00d4ff, #ff00ff)',
+    hero: 'linear-gradient(180deg, #0a0e13 0%, #0d141c 100%)',
+    button: 'linear-gradient(135deg, #38bdf8, #2dd4bf)',
   },
 };

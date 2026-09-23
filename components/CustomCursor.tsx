@@ -9,7 +9,7 @@ const glow = keyframes`
     box-shadow: 0 0 10px rgba(0, 212, 255, 0.5), 0 0 20px rgba(0, 212, 255, 0.3);
   }
   50% {
-    box-shadow: 0 0 20px rgba(0, 212, 255, 0.8), 0 0 40px rgba(0, 212, 255, 0.5), 0 0 60px rgba(255, 0, 255, 0.3);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.8), 0 0 40px rgba(56, 189, 248, 0.5), 0 0 60px rgba(45, 212, 191, 0.3);
   }
 `;
 
@@ -58,7 +58,7 @@ const CursorRing = styled.div`
   border-radius: 50%;
   pointer-events: none;
   z-index: 9998;
-  background: conic-gradient(from 0deg, #00d4ff, #00ffcc, #ff00ff, #00d4ff);
+  background: conic-gradient(from 0deg, #38bdf8, #2dd4bf, #94a3b8, #38bdf8);
   -webkit-mask: radial-gradient(circle, transparent 40%, black 100%);
   mask: radial-gradient(circle, transparent 40%, black 100%);
   transition: transform 0.15s ease-out;

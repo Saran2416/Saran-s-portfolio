@@ -3,172 +3,82 @@
 import React from 'react';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
-import '../app/theme';
+import TiltCard from './TiltCard';
+import SectionHeading from './SectionHeading';
 
-const AchievementsContainer = styled.section`
-  padding: 5rem 2rem;
-  background: ${({ theme }) => theme.colors.background};
+const Wrap = styled.section`
+  padding: 6rem 2rem;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
+  perspective: 1400px;
 `;
 
-const Title = styled(motion.h2)`
-  font-size: clamp(2rem, 4vw, 3rem);
-  background: linear-gradient(45deg, ${({ theme }) => theme.colors.primary}, ${({ theme }) => theme.colors.secondary});
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 3rem;
-  text-align: center;
-`;
-
-const AchievementsGrid = styled(motion.div).withConfig({
-  shouldForwardProp: (prop) => prop !== 'variants',
-})`
+const Grid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
-  max-width: 1200px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.4rem;
+  max-width: 1180px;
   width: 100%;
 `;
 
-const AchievementCard = styled(motion.div).withConfig({
-  shouldForwardProp: (prop) => prop !== 'variants',
-})`
-  background: ${({ theme }) => theme.colors.surface};
-  backdrop-filter: blur(20px);
+const Card = styled.div`
   border-radius: 20px;
-  padding: 2rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: ${({ theme }) => theme.shadows.card};
+  padding: 2rem 1.6rem;
   text-align: center;
+  height: 100%;
+  transform-style: preserve-3d;
+  background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.13);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 22px 55px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
   position: relative;
   overflow: hidden;
-  transition: all 0.3s ease;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: conic-gradient(from 0deg, transparent, rgba(0, 212, 255, 0.1), transparent);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    animation: rotate 4s linear infinite;
-  }
-
-  &:hover::before {
-    opacity: 1;
-  }
-
-  &:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 20px 40px rgba(0, 212, 255, 0.2);
-  }
-
-  @keyframes rotate {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
 `;
 
-const AchievementIcon = styled.div`
-  font-size: 3rem;
-  margin-bottom: 1rem;
-`;
-
-const AchievementTitle = styled.h3`
-  font-size: 1.5rem;
-  color: ${({ theme }) => theme.colors.text};
-  margin-bottom: 1rem;
-`;
-
-const AchievementDescription = styled.p`
-  font-size: 1rem;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  line-height: 1.6;
+const Orb = styled.div`
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 1rem;
+  border-radius: 26px;
+  display: grid;
+  place-items: center;
+  font-size: 2.4rem;
+  background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(148,163,184,0.14));
+  border: 1px solid rgba(255,255,255,0.25);
+  box-shadow: 0 14px 36px rgba(0,0,0,0.45), 0 0 30px rgba(0,212,255,0.25), inset 0 1px 0 #fff;
+  transform: translateZ(50px) rotateX(10deg);
 `;
 
 const Achievements = () => {
-  const achievements = [
-    {
-      icon: '🏆',
-      title: 'Hackathon Winner',
-      description: 'Won first place in a 24-hour coding challenge, building an innovative solution for local businesses.'
-    },
-    {
-      icon: '📚',
-      title: 'Open Source Contributor',
-      description: 'Contributed to multiple open-source projects, helping improve documentation and fix bugs.'
-    },
-    {
-      icon: '🎓',
-      title: 'Certified Developer',
-      description: 'Earned certifications in React, Node.js, and cloud technologies from leading platforms.'
-    },
-    {
-      icon: '🌟',
-      title: 'Mentorship Program',
-      description: 'Mentored junior developers, helping them learn modern web technologies and best practices.'
-    },
-    {
-      icon: '🚀',
-      title: 'Startup Experience',
-      description: 'Worked with a tech startup, contributing to the development of a SaaS product used by 1000+ users.'
-    },
-    {
-      icon: '💡',
-      title: 'Innovation Award',
-      description: 'Recognized for innovative thinking in developing a unique user interface solution.'
-    }
+  const list = [
+    { icon: '🏆', t: 'Hackathon Winner', d: '1st place — 24h build for local businesses.' },
+    { icon: '◈', t: '3D Web Pioneer', d: 'Shipped R3F + motion experiences users remember.' },
+    { icon: '📚', t: 'Open Source', d: 'Docs, fixes and 3D starters for the community.' },
+    { icon: '🚀', t: 'Startup Impact', d: 'SaaS features used by 1000+ users.' },
+    { icon: '🎓', t: 'Certified', d: 'React, Node, cloud — always leveling up.' },
+    { icon: '💡', t: 'Innovation Award', d: 'Novel spatial UI recognized for creativity.' },
   ];
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        duration: 0.5,
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const cardVariants = {
-    hidden: { opacity: 0, y: 50 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
-  };
-
   return (
-    <AchievementsContainer id="achievements">
-      <Title
-        initial={{ opacity: 0, y: 50 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        viewport={{ once: true }}
-      >
-        Achievements
-      </Title>
-      <AchievementsGrid
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-      >
-        {achievements.map((achievement, index) => (
-          <AchievementCard key={index} variants={cardVariants}>
-            <AchievementIcon>{achievement.icon}</AchievementIcon>
-            <AchievementTitle>{achievement.title}</AchievementTitle>
-            <AchievementDescription>{achievement.description}</AchievementDescription>
-          </AchievementCard>
+    <Wrap id="achievements">
+      <SectionHeading eyebrow="05 • Proof" title="Achievements unlocked" sub="Trophy cards floating in 3D space." />
+      <Grid>
+        {list.map((a, i) => (
+          <TiltCard key={a.t} max={14}>
+            <Card>
+              <Orb>{a.icon}</Orb>
+              <h3 style={{ transform: 'translateZ(30px)', margin: '0 0 0.6rem' }}>{a.t}</h3>
+              <p style={{ color: 'rgba(255,255,255,0.65)', lineHeight: 1.6, transform: 'translateZ(18px)' }}>{a.d}</p>
+              <motion.div style={{ marginTop: '1rem', fontSize: '0.8rem', letterSpacing: '0.2em', color: '#67e8f9' }} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.06 }}>
+                ◆ ◆ ◆
+              </motion.div>
+            </Card>
+          </TiltCard>
         ))}
-      </AchievementsGrid>
-    </AchievementsContainer>
+      </Grid>
+    </Wrap>
   );
 };
 

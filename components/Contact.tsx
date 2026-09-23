@@ -3,422 +3,146 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
-import '../app/theme';
+import TiltCard from './TiltCard';
+import SectionHeading from './SectionHeading';
 
-const ContactContainer = styled.section`
-  padding: 5rem 2rem;
-  background: linear-gradient(135deg, ${({ theme }) => theme.colors.background} 0%, rgba(38, 26, 62, 0.5) 100%);
+const Wrap = styled.section`
+  padding: 6rem 2rem;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
+  perspective: 1400px;
 `;
 
-const Title = styled(motion.h2)`
-  font-size: clamp(2rem, 4vw, 3rem);
-  background: linear-gradient(45deg, ${({ theme }) => theme.colors.primary}, ${({ theme }) => theme.colors.secondary});
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 3rem;
-  text-align: center;
-`;
-
-const ContactWrapper = styled.div`
+const Grid = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4rem;
-  max-width: 1200px;
+  gap: 1.6rem;
+  max-width: 1120px;
   width: 100%;
-  align-items: start;
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
+  @media (max-width: 900px) { grid-template-columns: 1fr; }
 `;
 
-const ContactForm = styled(motion.form).withConfig({
-  shouldForwardProp: (prop) => prop !== 'variants',
-})`
-  background: ${({ theme }) => theme.colors.surface};
-  backdrop-filter: blur(20px);
-  border-radius: 20px;
-  padding: 3rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: ${({ theme }) => theme.shadows.card};
+const cardStyles = `
+  border-radius: 22px;
+  padding: 2.2rem;
+  height: 100%;
+  transform-style: preserve-3d;
+  background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03));
+  border: 1px solid rgba(255,255,255,0.14);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 28px 70px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.22);
 `;
 
-const FormGroup = styled.div`
-  margin-bottom: 2rem;
+const Card = styled.div`
+  ${cardStyles}
 `;
 
-const Label = styled.label`
-  display: block;
-  color: ${({ theme }) => theme.colors.text};
-  font-size: 1rem;
-  margin-bottom: 0.5rem;
-  font-weight: 500;
+const FormCard = styled.form`
+  ${cardStyles}
 `;
 
 const Input = styled.input`
   width: 100%;
   padding: 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
-  color: ${({ theme }) => theme.colors.text};
-  font-size: 1rem;
-  transition: all 0.3s ease;
-
-  &:focus {
-    outline: none;
-    border-color: ${({ theme }) => theme.colors.primary};
-    box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
-  }
-
-  &::placeholder {
-    color: ${({ theme }) => theme.colors.textSecondary};
-  }
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(0,0,0,0.3);
+  color: #fff;
+  transform: translateZ(18px);
+  &:focus { outline: none; border-color: #00d4ff; box-shadow: 0 0 0 3px rgba(0,212,255,0.2), 0 0 24px rgba(0,212,255,0.25); }
 `;
 
-const TextArea = styled.textarea`
+const Area = styled.textarea`
   width: 100%;
   padding: 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
-  color: ${({ theme }) => theme.colors.text};
-  font-size: 1rem;
-  min-height: 120px;
-  resize: vertical;
-  transition: all 0.3s ease;
-
-  &:focus {
-    outline: none;
-    border-color: ${({ theme }) => theme.colors.primary};
-    box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
-  }
-
-  &::placeholder {
-    color: ${({ theme }) => theme.colors.textSecondary};
-  }
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(0,0,0,0.3);
+  color: #fff;
+  min-height: 130px;
+  transform: translateZ(18px);
+  &:focus { outline: none; border-color: #00d4ff; box-shadow: 0 0 0 3px rgba(0,212,255,0.2); }
 `;
 
-const SubmitButton = styled(motion.button)`
+const Send = styled(motion.button)`
   width: 100%;
   padding: 1rem;
-  border: none;
-  border-radius: 10px;
-  background: linear-gradient(45deg, ${({ theme }) => theme.colors.primary}, ${({ theme }) => theme.colors.secondary});
-  color: #000;
-  font-size: 1.1rem;
-  font-weight: bold;
+  margin-top: 0.6rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.4);
+  font-weight: 900;
+  font-size: 1rem;
+  color: #001318;
+  background: linear-gradient(135deg, #38bdf8, #2dd4bf);
+  box-shadow: 0 14px 36px rgba(0,212,255,0.4), inset 0 1px 0 #fff;
   cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  transition: all 0.3s ease;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-    transition: left 0.5s;
-  }
-
-  &:hover::before {
-    left: 100%;
-  }
-
-  &:hover {
-    box-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
-    transform: translateY(-2px);
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-`;
-
-const Alert = styled(motion.div)<{ type: 'error' | 'success' | 'info' }>`
-  padding: 1rem;
-  border-radius: 10px;
-  margin-bottom: 1.5rem;
-  font-weight: 500;
-  background: ${(props) =>
-    props.type === 'error'
-      ? 'rgba(239, 68, 68, 0.1)'
-      : props.type === 'success'
-      ? 'rgba(34, 197, 94, 0.1)'
-      : 'rgba(59, 130, 246, 0.1)'};
-  border: 1px solid ${(props) =>
-    props.type === 'error'
-      ? 'rgba(239, 68, 68, 0.5)'
-      : props.type === 'success'
-      ? 'rgba(34, 197, 94, 0.5)'
-      : 'rgba(59, 130, 246, 0.5)'};
-  color: ${(props) =>
-    props.type === 'error'
-      ? '#fca5a5'
-      : props.type === 'success'
-      ? '#86efac'
-      : '#93c5fd'};
-`;
-
-const ContactInfo = styled(motion.div).withConfig({
-  shouldForwardProp: (prop) => prop !== 'variants',
-})`
-  background: ${({ theme }) => theme.colors.surface};
-  backdrop-filter: blur(20px);
-  border-radius: 20px;
-  padding: 3rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: ${({ theme }) => theme.shadows.card};
-`;
-
-const InfoTitle = styled.h3`
-  font-size: 1.5rem;
-  color: ${({ theme }) => theme.colors.text};
-  margin-bottom: 2rem;
-`;
-
-const InfoItem = styled.div`
-  display: flex;
-  align-items: center;
-  margin-bottom: 1.5rem;
-`;
-
-const InfoIcon = styled.span`
-  font-size: 1.5rem;
-  margin-right: 1rem;
-  color: ${({ theme }) => theme.colors.primary};
-`;
-
-const InfoText = styled.div`
-  color: ${({ theme }) => theme.colors.textSecondary};
-`;
-
-const InfoLabel = styled.div`
-  font-weight: 500;
-  color: ${({ theme }) => theme.colors.text};
-`;
-
-const AdminLink = styled.a`
-  display: block;
-  margin-top: 2rem;
-  padding: 0.75rem 1.5rem;
-  background: rgba(0, 212, 255, 0.1);
-  border: 1px solid rgba(0, 212, 255, 0.3);
-  border-radius: 8px;
-  color: ${({ theme }) => theme.colors.primary};
-  text-decoration: none;
-  text-align: center;
-  font-weight: 500;
-  transition: all 0.3s ease;
-
-  &:hover {
-    background: rgba(0, 212, 255, 0.2);
-    border-color: ${({ theme }) => theme.colors.primary};
-  }
+  transform: translateZ(30px);
 `;
 
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: ''
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState(false);
-  const [info, setInfo] = useState('');
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [status, setStatus] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle');
+  const [msg, setMsg] = useState('');
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-    setError('');
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    setError('');
-    setSuccess(false);
-    setInfo('');
-
+    setStatus('sending');
+    setMsg('');
     try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.error || 'Failed to send message');
-        setIsSubmitting(false);
-        return;
-      }
-
-      setSuccess(true);
-      if (data.warning) {
-        setInfo(data.warning);
-      }
-
-      setFormData({ name: '', email: '', message: '' });
-
-      // Clear success and info messages after 5 seconds
-      setTimeout(() => {
-        setSuccess(false);
-        setInfo('');
-      }, 5000);
-    } catch (err) {
-      setError('An error occurred. Please try again.');
-      console.error('Form submission error:', err);
-    } finally {
-      setIsSubmitting(false);
+      const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Failed');
+      setStatus('ok');
+      setMsg('Message launched into orbit — I’ll reply soon!');
+      setForm({ name: '', email: '', message: '' });
+    } catch (err: unknown) {
+      setStatus('err');
+      setMsg(err instanceof Error ? err.message : 'Something broke in hyperspace.');
     }
   };
 
   return (
-    <ContactContainer id="contact">
-      <Title
-        initial={{ opacity: 0, y: 50 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        viewport={{ once: true }}
-      >
-        Get In Touch
-      </Title>
-      <ContactWrapper>
-        <ContactForm
-          onSubmit={handleSubmit}
-          initial={{ opacity: 0, x: -50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-        >
-          {error && (
-            <Alert
-              type="error"
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              ❌ {error}
-            </Alert>
-          )}
-          {info && (
-            <Alert
-              type="info"
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              🔔 {info}
-            </Alert>
-          )}
-          {success && (
-            <Alert
-              type="success"
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              ✅ Message sent successfully! I'll get back to you soon.
-            </Alert>
-          )}
-          <FormGroup>
-            <Label htmlFor="name">Name</Label>
-            <Input
-              type="text"
-              id="name"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              placeholder="Your Name"
-              required
-            />
-          </FormGroup>
-          <FormGroup>
-            <Label htmlFor="email">Email</Label>
-            <Input
-              type="email"
-              id="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="your.email@example.com"
-              required
-            />
-          </FormGroup>
-          <FormGroup>
-            <Label htmlFor="message">Message</Label>
-            <TextArea
-              id="message"
-              name="message"
-              value={formData.message}
-              onChange={handleChange}
-              placeholder="Your message here... (minimum 10 characters)"
-              required
-            />
-          </FormGroup>
-          <SubmitButton
-            type="submit"
-            disabled={isSubmitting}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            {isSubmitting ? 'Sending...' : 'Send Message'}
-          </SubmitButton>
-        </ContactForm>
-        <ContactInfo
-          initial={{ opacity: 0, x: 50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-        >
-          <InfoTitle>Let's Connect</InfoTitle>
-          <InfoItem>
-            <InfoIcon>📧</InfoIcon>
-            <InfoText>
-              <InfoLabel>Email</InfoLabel>
-              sarithasaran875@gmail.com
-            </InfoText>
-          </InfoItem>
-          <InfoItem>
-            <InfoIcon>📱</InfoIcon>
-            <InfoText>
-              <InfoLabel>Phone</InfoLabel>
-              +91 9150689857
-            </InfoText>
-          </InfoItem>
-          <InfoItem>
-            <InfoIcon>📍</InfoIcon>
-            <InfoText>
-              <InfoLabel>Location</InfoLabel>
-              Coimbatore, Tamil Nadu
-            </InfoText>
-          </InfoItem>
-          <InfoItem>
-            <InfoIcon>💼</InfoIcon>
-            <InfoText>
-              <InfoLabel>Status</InfoLabel>
-              Available for opportunities
-            </InfoText>
-          </InfoItem>
-          <AdminLink href="/admin/messages">View Messages (Admin)</AdminLink>
-        </ContactInfo>
-      </ContactWrapper>
-    </ContactContainer>
+    <Wrap id="contact">
+      <SectionHeading eyebrow="06 • Contact" title="Open a wormhole" sub="3D glass form — messages land straight in my inbox." />
+      <Grid>
+        <TiltCard max={8}>
+          <FormCard onSubmit={submit}>
+            {msg && <div style={{ padding: '0.9rem', borderRadius: 12, marginBottom: '1rem', background: status === 'ok' ? 'rgba(0,255,150,0.12)' : 'rgba(255,80,80,0.12)', border: `1px solid ${status === 'ok' ? 'rgba(0,255,150,0.4)' : 'rgba(255,80,80,0.4)'}` }}>{msg}</div>}
+            <label style={{ fontSize: '0.85rem', opacity: 0.8 }}>NAME</label>
+            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Nova Star" required />
+            <div style={{ height: 14 }} />
+            <label style={{ fontSize: '0.85rem', opacity: 0.8 }}>EMAIL</label>
+            <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@galaxy.com" required />
+            <div style={{ height: 14 }} />
+            <label style={{ fontSize: '0.85rem', opacity: 0.8 }}>MESSAGE</label>
+            <Area value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Let's build something dimensional..." required />
+            <Send whileHover={{ y: -3, scale: 1.01 }} whileTap={{ scale: 0.98 }} disabled={status === 'sending'}>
+              {status === 'sending' ? 'Transmitting…' : '🚀 Transmit Message'}
+            </Send>
+          </FormCard>
+        </TiltCard>
+        <TiltCard max={10}>
+          <Card>
+            <h3 style={{ marginTop: 0, fontSize: '1.5rem', transform: 'translateZ(28px)' }}>Let&apos;s connect across dimensions</h3>
+            {[
+              ['📧', 'Email', 'sarithasaran875@gmail.com'],
+              ['📱', 'Phone', '+91 9150689857'],
+              ['📍', 'Base', 'Coimbatore, Tamil Nadu'],
+              ['💼', 'Status', 'Open to freelance • full-time'],
+            ].map(([i, l, v]) => (
+              <div key={l} style={{ display: 'flex', gap: '1rem', alignItems: 'center', padding: '0.9rem', marginTop: '0.8rem', borderRadius: 14, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.10)', transform: 'translateZ(20px)' }}>
+                <span style={{ fontSize: '1.4rem' }}>{i}</span>
+                <div><div style={{ fontWeight: 800 }}>{l}</div><div style={{ color: 'rgba(255,255,255,0.65)' }}>{v}</div></div>
+              </div>
+            ))}
+            <a href="/admin/messages" style={{ display: 'block', marginTop: '1rem', textAlign: 'center', padding: '0.8rem', borderRadius: 12, border: '1px solid rgba(0,212,255,0.35)', color: '#67e8f9' }}>Admin inbox →</a>
+          </Card>
+        </TiltCard>
+      </Grid>
+    </Wrap>
   );
 };
 

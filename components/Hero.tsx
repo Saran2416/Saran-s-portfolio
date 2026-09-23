@@ -1,9 +1,12 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import styled, { keyframes } from 'styled-components';
-import { motion } from 'framer-motion';
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import '../app/theme';
+
+const Hero3D = dynamic(() => import('./Hero3D'), { ssr: false });
 
 const gradientShift = keyframes`
   0% { background-position: 0% 50%; }
@@ -11,125 +14,329 @@ const gradientShift = keyframes`
   100% { background-position: 0% 50%; }
 `;
 
-const typing = keyframes`
-  from { width: 0; }
-  to { width: 100%; }
+const floatY = keyframes`
+  0%,100% { transform: translateY(0) translateZ(0) rotateX(0) rotateY(0); }
+  50% { transform: translateY(-16px) translateZ(30px) rotateX(4deg) rotateY(-4deg); }
 `;
 
-const blinkCaret = keyframes`
-  from, to { border-color: transparent; }
-  50% { border-color: ${({ theme }) => theme.colors.primary}; }
+const spinCube = keyframes`
+  from { transform: rotateX(-14deg) rotateY(0deg); }
+  to { transform: rotateX(-14deg) rotateY(360deg); }
+`;
+
+const spinRing = keyframes`
+  from { transform: rotateX(72deg) rotateZ(0deg); }
+  to { transform: rotateX(72deg) rotateZ(360deg); }
+`;
+
+const pulseGlow = keyframes`
+  0%,100% { box-shadow: 0 0 24px rgba(0,212,255,0.35), 0 0 80px rgba(0,212,255,0.12); }
+  50% { box-shadow: 0 0 44px rgba(56,189,248,0.5), 0 0 120px rgba(148,163,184,0.2); }
 `;
 
 const HeroContainer = styled.section`
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
   min-height: 100vh;
-  background: #1a1a1a;
-  color: #fff;
-  text-align: center;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 3rem;
+  padding: 7rem 4rem 3rem;
   position: relative;
   overflow: hidden;
-  padding: 0 2rem;
+  perspective: 1400px;
+  z-index: 1;
+
+  @media (max-width: 980px) {
+    grid-template-columns: 1fr;
+    padding: 6rem 1.5rem 3rem;
+    text-align: center;
+  }
 `;
 
-const AnimatedBackground = styled.div`
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle at 20% 80%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
-              radial-gradient(circle at 80% 20%, rgba(255, 0, 255, 0.1) 0%, transparent 50%),
-              radial-gradient(circle at 40% 40%, rgba(0, 255, 204, 0.1) 0%, transparent 50%);
-  animation: ${gradientShift} 20s ease infinite reverse;
+const Left = styled(motion.div)`
+  transform-style: preserve-3d;
+  z-index: 3;
+  will-change: transform;
+`;
+
+const Badge = styled(motion.div)`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  color: #bff3ff;
+  background: rgba(0, 212, 255, 0.08);
+  border: 1px solid rgba(0, 212, 255, 0.28);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 8px 32px rgba(0,212,255,0.15);
+  transform: translateZ(60px);
+  margin-bottom: 1.2rem;
+`;
+
+const Caret = styled(motion.span)`
+  color: #00d4ff;
+  margin-left: 2px;
+  display: inline-block;
+`;
+
+const Dot = styled.span`
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00ffcc;
+  box-shadow: 0 0 12px #00ffcc;
+  animation: ${pulseGlow} 2.2s ease-in-out infinite;
 `;
 
 const Name = styled(motion.h1)`
-  font-size: clamp(3rem, 8vw, 6rem);
-  background: linear-gradient(45deg, #ffffff, #e0e0e0, #c0c0c0);
-  background-size: 300% 300%;
+  font-size: clamp(3rem, 7.5vw, 5.6rem);
+  line-height: 0.95;
+  margin: 0 0 0.6rem 0;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  transform: translateZ(80px);
+  background: linear-gradient(92deg, #ffffff 5%, #e2e8f0 35%, #38bdf8 60%, #cbd5e1 85%, #ffffff 100%);
+  background-size: 220% 220%;
   -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
   background-clip: text;
-  animation: ${gradientShift} 3s ease infinite;
-  margin-bottom: 1rem;
-  z-index: 2;
-  filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.6)) drop-shadow(0 0 40px rgba(224, 224, 224, 0.4));
-  text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+  -webkit-text-fill-color: transparent;
+  animation: ${gradientShift} 5s ease infinite;
+  filter: drop-shadow(0 10px 30px rgba(0,212,255,0.35)) drop-shadow(0 2px 0 rgba(0,0,0,0.7));
 `;
 
-const RoleContainer = styled.div`
-  height: 3rem;
+const Role3D = styled.div`
+  font-size: clamp(1.4rem, 3.4vw, 2.2rem);
+  font-weight: 700;
+  margin: 0.4rem 0 1rem 0;
+  transform: translateZ(55px);
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(0,0,0,0.6), 0 0 24px rgba(0,212,255,0.5);
+  min-height: 3rem;
+`;
+
+const Desc = styled(motion.p)`
+  font-size: 1.12rem;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.72);
+  max-width: 560px;
+  transform: translateZ(35px);
+  @media (max-width: 980px) { margin: 0 auto; }
+`;
+
+const BtnRow = styled(motion.div)`
+  display: flex;
+  gap: 1.1rem;
+  margin-top: 2rem;
+  transform: translateZ(50px);
+  @media (max-width: 980px) { justify-content: center; flex-wrap: wrap; }
+`;
+
+const BtnPrimary = styled(motion.a)`
+  padding: 1rem 2.1rem;
+  border-radius: 14px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #001016;
+  background: linear-gradient(135deg, #38bdf8, #2dd4bf);
+  border: 1px solid rgba(255,255,255,0.5);
+  box-shadow: 0 12px 32px rgba(0,212,255,0.35), inset 0 1px 0 #fff, inset 0 -3px 8px rgba(0,0,0,0.18);
+  transform-style: preserve-3d;
+  position: relative;
+  cursor: pointer;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.35);
+    pointer-events: none;
+  }
+`;
+
+const BtnGhost = styled(motion.a)`
+  padding: 1rem 2.1rem;
+  border-radius: 14px;
+  font-weight: 700;
+  color: #e6fdff;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.18);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.18);
+  cursor: pointer;
+`;
+
+const MetaRow = styled(motion.div)`
+  display: flex;
+  gap: 2.2rem;
+  margin-top: 2.4rem;
+  transform: translateZ(30px);
+  @media (max-width: 980px) { justify-content: center; }
+`;
+
+const Meta = styled.div`
+  b { display: block; font-size: 1.6rem; color: #fff; text-shadow: 0 0 18px rgba(0,212,255,0.6); }
+  span { font-size: 0.85rem; color: rgba(255,255,255,0.6); letter-spacing: 0.06em; }
+`;
+
+/* ---- Right 3D stage ---- */
+const Stage = styled(motion.div)`
+  position: relative;
+  height: 560px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 1rem 0;
+  transform-style: preserve-3d;
   z-index: 2;
-`;
-
-const Role = styled.h2`
-  font-size: clamp(1.5rem, 4vw, 2.5rem);
-  color: ${({ theme }) => theme.colors.text};
-  white-space: nowrap;
   overflow: hidden;
-  border-right: 0.15em solid ${({ theme }) => theme.colors.primary};
-  width: 0;
-  animation: ${typing} 2s steps(30, end) forwards, ${blinkCaret} 0.75s step-end infinite;
+  border-radius: 24px;
+  @media (max-width: 980px) { height: 400px; }
+  @media (max-width: 560px) { height: 340px; }
 `;
 
-const ButtonContainer = styled(motion.div)`
-  display: flex;
-  gap: 2rem;
-  margin-top: 2rem;
-  z-index: 2;
-
-  @media (max-width: 768px) {
-    flex-direction: column;
-    gap: 1rem;
-  }
-`;
-
-const Button = styled(motion.a)`
-  padding: 1rem 2rem;
-  border: none;
-  border-radius: 50px;
-  background: ${({ theme }) => theme.gradients.button};
-  color: #000;
-  font-weight: bold;
-  font-size: 1.1rem;
-  text-decoration: none;
+/* Plain wrapper so we can CSS-scale the composition on small screens
+   without fighting framer-motion's inline transform on Stage. */
+const StageScale = styled.div`
   position: relative;
-  overflow: hidden;
-  box-shadow: ${({ theme }) => theme.shadows.glow};
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  @media (max-width: 980px) { transform: scale(0.82); }
+  @media (max-width: 560px) { transform: scale(0.66); }
+`;
 
+const CubeScene = styled.div`
+  width: 200px;
+  height: 200px;
+  transform-style: preserve-3d;
+  transform: translateZ(50px);
+  position: relative;
+  z-index: 3;
+`;
+
+const Cube = styled.div`
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  animation: ${spinCube} 16s linear infinite;
+`;
+
+const Face = styled.div<{ $bg: string; $t: string }>`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-radius: 22px;
+  background: ${(p) => p.$bg};
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  backface-visibility: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 40px rgba(0, 0, 0, 0.28), 0 20px 60px rgba(0, 0, 0, 0.45);
+  transform: ${(p) => p.$t};
+  .face-icon { font-size: 2.5rem; line-height: 1; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4)); }
+  .face-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.24em; color: rgba(255, 255, 255, 0.92); }
+  .face-sub { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.65); }
+`;
+
+const Halo = styled.div`
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56,189,248,0.16), rgba(148,163,184,0.08) 45%, transparent 70%);
+  filter: blur(12px);
+  transform: translateZ(-90px);
+  pointer-events: none;
+`;
+
+const Orbit = styled.div`
+  position: absolute;
+  width: 330px;
+  height: 330px;
+  transform-style: preserve-3d;
+  animation: ${spinRing} 14s linear infinite;
+  pointer-events: none;
   &::before {
     content: '';
     position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-    transition: left 0.5s;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px dashed rgba(0,212,255,0.35);
+    box-shadow: 0 0 30px rgba(0,212,255,0.2);
   }
+`;
 
-  &:hover::before {
-    left: 100%;
-  }
+const Chip = styled.div<{ $x: string; $y: string; $z: string; $delay: string }>`
+  position: absolute;
+  left: ${(p) => p.$x};
+  top: ${(p) => p.$y};
+  transform: translateZ(${(p) => p.$z});
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #eafcff;
+  background: linear-gradient(180deg, rgba(10,16,30,0.85), rgba(10,16,30,0.6));
+  border: 1px solid rgba(255,255,255,0.22);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 14px 40px rgba(0,0,0,0.45), 0 0 24px rgba(0,212,255,0.18), inset 0 1px 0 rgba(255,255,255,0.3);
+  animation: ${floatY} 5s ease-in-out infinite;
+  animation-delay: ${(p) => p.$delay};
+  white-space: nowrap;
+  z-index: 5;
+  pointer-events: none;
+`;
 
-  &:hover {
-    box-shadow: 0 0 30px rgba(0, 212, 255, 0.6);
-    transform: translateY(-3px);
+const ScrollHint = styled(motion.div)`
+  position: absolute;
+  bottom: 1.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgba(255,255,255,0.55);
+  font-size: 0.75rem;
+  letter-spacing: 0.28em;
+  z-index: 3;
+`;
+
+const Mouse = styled.div`
+  width: 26px;
+  height: 42px;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-radius: 16px;
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 4px;
+    height: 8px;
+    margin-left: -2px;
+    border-radius: 4px;
+    background: #00d4ff;
+    box-shadow: 0 0 10px #00d4ff;
+    animation: ${floatY} 1.8s ease-in-out infinite;
   }
 `;
 
 const Hero = () => {
-  const roles = ["Aspiring Developer", "Tech Enthusiast", "Vibe Coder", "Problem Solver"];
+  const roles = ['Full-Stack Developer', 'React • Next.js • 3D Web', 'Problem Solver', 'UI / UX Crafter'];
   const [currentRole, setCurrentRole] = useState(0);
-  const [displayText, setDisplayText] = useState("");
+  const [displayText, setDisplayText] = useState('');
 
   useEffect(() => {
     const role = roles[currentRole];
@@ -142,70 +349,112 @@ const Hero = () => {
         clearInterval(typingInterval);
         setTimeout(() => {
           setCurrentRole((prev) => (prev + 1) % roles.length);
-          setDisplayText("");
+          setDisplayText('');
         }, 2000);
       }
-    }, 100);
-
+    }, 55);
     return () => clearInterval(typingInterval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentRole]);
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+  const wrapRef = useRef<HTMLElement>(null);
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 90, damping: 18 });
+  const sy = useSpring(my, { stiffness: 90, damping: 18 });
+  const rY = useTransform(sx, [-0.5, 0.5], [-6, 6]);
+  const rX = useTransform(sy, [-0.5, 0.5], [5, -5]);
+
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  useEffect(() => {
+    const un1 = rX.on('change', (v) => setTilt((t) => ({ ...t, x: v })));
+    const un2 = rY.on('change', (v) => setTilt((t) => ({ ...t, y: v })));
+    return () => { un1(); un2(); };
+  }, [rX, rY]);
+
+  const onMouse = (e: React.MouseEvent) => {
+    const r = wrapRef.current?.getBoundingClientRect();
+    if (!r) return;
+    mx.set((e.clientX - r.left) / r.width - 0.5);
+    my.set((e.clientY - r.top) / r.height - 0.5);
   };
 
+  const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+
   return (
-    <HeroContainer id="hero">
-      <AnimatedBackground />
-      <Name
-        initial={{ opacity: 0, y: 50 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1 }}
-      >
-        S.Saran
-      </Name>
-      <RoleContainer>
-        <Role>{displayText}</Role>
-      </RoleContainer>
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: 0.3 }}
-        style={{
-          fontSize: '1.2rem',
-          color: 'rgba(255, 255, 255, 0.7)',
-          maxWidth: '600px',
-          margin: '1rem 0 2rem 0',
-          zIndex: 2
-        }}
-      >
-        Building beautiful, performant web applications with modern technologies. Passionate about solving complex problems and creating exceptional user experiences.
-      </motion.p>
-      <ButtonContainer
-        initial={{ opacity: 0, y: 50 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1, delay: 0.5 }}
-      >
-        <Button
-          href="#projects"
-          onClick={(e) => { e.preventDefault(); scrollToSection('projects'); }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          View Projects
-        </Button>
-        <Button
-          href="#contact"
-          onClick={(e) => { e.preventDefault(); scrollToSection('contact'); }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          Contact Me
-        </Button>
-      </ButtonContainer>
+    <HeroContainer id="hero" ref={wrapRef} onMouseMove={onMouse}>
+      <Left style={{ rotateX: rX, rotateY: rY }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9 }}>
+        <Badge initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1 }}>
+          <Dot /> AVAILABLE FOR OPPORTUNITIES • COIMBATORE, IN
+        </Badge>
+        <Name initial={{ opacity: 0, y: 50, rotateX: -18 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}>
+          S.Saran
+        </Name>
+        <Role3D>
+          <span style={{ color: '#00d4ff' }}>&gt;_ </span>{displayText}
+          <Caret animate={{ opacity: [1, 0, 1] }} transition={{ duration: 0.9, repeat: Infinity }}>▍</Caret>
+        </Role3D>
+        <Desc initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35, duration: 0.8 }}>
+          I build immersive, high-performance web experiences — from sleek full-stack apps to interactive 3D interfaces. Obsessed with depth, motion and pixel-perfect detail.
+        </Desc>
+        <BtnRow initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
+          <BtnPrimary onClick={() => scrollToSection('projects')} whileHover={{ scale: 1.06, rotateX: -6, y: -3 }} whileTap={{ scale: 0.96 }}>
+            ◈ Explore Work
+          </BtnPrimary>
+          <BtnGhost onClick={() => scrollToSection('contact')} whileHover={{ scale: 1.06, y: -3 }} whileTap={{ scale: 0.96 }}>
+            ✉ Contact Me
+          </BtnGhost>
+        </BtnRow>
+        <MetaRow initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }}>
+          <Meta><b>50+</b><span>PROJECTS</span></Meta>
+          <Meta><b>2+ yrs</b><span>EXPERIENCE</span></Meta>
+          <Meta><b>10+</b><span>TECH STACK</span></Meta>
+        </MetaRow>
+      </Left>
+
+      <Stage style={{ rotateX: rX, rotateY: rY }} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: 0.2 }}>
+        <div style={{ position: 'absolute', inset: 0, transform: 'translateZ(-140px)', opacity: 0.85, pointerEvents: 'none' }}>
+          <Hero3D />
+        </div>
+        <StageScale>
+          <Halo />
+          <Orbit />
+          <CubeScene>
+            <Cube>
+              <Face $bg="linear-gradient(135deg, rgba(56,189,248,0.32), rgba(15,35,48,0.72))" $t="translateZ(100px)">
+                <span className="face-icon">⚛</span><span className="face-label">REACT</span><span className="face-sub">88% • Frontend</span>
+              </Face>
+              <Face $bg="linear-gradient(135deg, rgba(148,163,184,0.28), rgba(20,28,38,0.72))" $t="rotateY(90deg) translateZ(100px)">
+                <span className="face-icon">▲</span><span className="face-label">NEXT.JS</span><span className="face-sub">Full-stack apps</span>
+              </Face>
+              <Face $bg="linear-gradient(135deg, rgba(45,212,191,0.3), rgba(12,32,30,0.72))" $t="rotateY(180deg) translateZ(100px)">
+                <span className="face-icon">◈</span><span className="face-label">TYPESCRIPT</span><span className="face-sub">78% • Type-safe</span>
+              </Face>
+              <Face $bg="linear-gradient(135deg, rgba(148,163,184,0.28), rgba(20,28,38,0.72))" $t="rotateY(-90deg) translateZ(100px)">
+                <span className="face-icon">⬢</span><span className="face-label">NODE.JS</span><span className="face-sub">74% • Backend</span>
+              </Face>
+              <Face $bg="linear-gradient(135deg, rgba(56,189,248,0.32), rgba(15,35,48,0.72))" $t="rotateX(90deg) translateZ(100px)">
+                <span className="face-icon">✦</span><span className="face-label">2+ YEARS</span><span className="face-sub">Experience</span>
+              </Face>
+              <Face $bg="linear-gradient(135deg, rgba(148,163,184,0.28), rgba(20,28,38,0.72))" $t="rotateX(-90deg) translateZ(100px)">
+                <span className="face-icon">●</span><span className="face-label">50+ PROJECTS</span><span className="face-sub">Shipped</span>
+              </Face>
+            </Cube>
+          </CubeScene>
+          <Chip $x="3%" $y="9%" $z="80px" $delay="0s">⚛ React</Chip>
+          <Chip $x="65%" $y="5%" $z="100px" $delay="-1.4s">▲ Next.js</Chip>
+          <Chip $x="63%" $y="74%" $z="60px" $delay="-2.6s">◈ TypeScript</Chip>
+          <Chip $x="3%" $y="74%" $z="90px" $delay="-3.8s">⬢ Node.js</Chip>
+        </StageScale>
+        <div style={{ position: 'absolute', bottom: 8, fontSize: '0.68rem', letterSpacing: '0.3em', color: 'rgba(255,255,255,0.4)', transform: `translateZ(20px)` }}>
+          3D TILT • {Math.round(tilt.y)}° / {Math.round(tilt.x)}°
+        </div>
+      </Stage>
+
+      <ScrollHint animate={{ opacity: [0.4, 1, 0.4], y: [0, 8, 0] }} transition={{ duration: 2, repeat: Infinity }}>
+        <Mouse />
+        SCROLL TO EXPLORE
+      </ScrollHint>
     </HeroContainer>
   );
 };

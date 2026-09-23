@@ -8,48 +8,53 @@ import Footer from '../components/Footer';
 import CustomCursor from '../components/CustomCursor';
 import ScrollProgress from '../components/ScrollProgress';
 import LoadingScreen from '../components/LoadingScreen';
-import ParallaxBackground from '../components/ParallaxBackground';
+import ImmersiveBackground from '../components/ImmersiveBackground';
 
 const GlobalStyle = createGlobalStyle`
-  * {
-    box-sizing: border-box;
-  }
-  
-  html {
-    scroll-behavior: smooth;
-  }
-  
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
     padding: 0;
     font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
-    color: #ffffff;
+    background: #0a0e13;
+    color: #f1f5f9;
     overflow-x: hidden;
     min-height: 100vh;
     cursor: none;
+    perspective: 1400px;
   }
-  
-  a {
-    text-decoration: none;
-    color: inherit;
+  @media (pointer: coarse) {
+    body { cursor: auto; }
   }
-  
-  ::-webkit-scrollbar {
-    width: 8px;
+  a { text-decoration: none; color: inherit; }
+  ::selection { background: rgba(56,189,248,0.3); }
+
+  main {
+    position: relative;
+    z-index: 1;
+    transform-style: preserve-3d;
   }
-  
-  ::-webkit-scrollbar-track {
-    background: #0a0a0a;
+  section {
+    position: relative;
+    z-index: 1;
+    transform-style: preserve-3d;
   }
-  
+
+  /* 3D utility */
+  .preserve-3d { transform-style: preserve-3d; }
+  .glass-3d {
+    background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03));
+    border: 1px solid rgba(255,255,255,0.14);
+    backdrop-filter: blur(22px);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.14), 0 0 0 1px rgba(56,189,248,0.06);
+  }
+
+  ::-webkit-scrollbar { width: 9px; }
+  ::-webkit-scrollbar-track { background: #0a0e13; }
   ::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, #00d4ff, #090979);
-    border-radius: 4px;
-  }
-  
-  ::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(180deg, #00d4ff, #090979, #ff00ff);
+    background: linear-gradient(180deg, #38bdf8, #475569);
+    border-radius: 6px;
   }
 `;
 
@@ -57,14 +62,14 @@ const LayoutProvider = ({ children }: { children: React.ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 3000);
+    const timer = setTimeout(() => setLoading(false), 2600);
     return () => clearTimeout(timer);
   }, []);
 
   return (
     <ThemeProvider theme={theme}>
       <GlobalStyle />
-      <ParallaxBackground />
+      <ImmersiveBackground />
       {loading && <LoadingScreen onComplete={() => setLoading(false)} />}
       <CustomCursor />
       <ScrollProgress />

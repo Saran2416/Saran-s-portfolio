@@ -24,7 +24,7 @@ const Title = styled.h1`
   font-size: 2.5rem;
   color: #fff;
   margin: 0;
-  background: linear-gradient(45deg, #00d4ff, #ff00ff);
+  background: linear-gradient(45deg, #38bdf8, #94a3b8);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

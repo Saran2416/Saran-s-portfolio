@@ -3,222 +3,97 @@
 import React from 'react';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
-import '../app/theme';
+import SectionHeading from './SectionHeading';
 
-const TimelineContainer = styled.section`
-  padding: 5rem 2rem;
-  background: linear-gradient(135deg, ${({ theme }) => theme.colors.background} 0%, rgba(22, 26, 62, 0.5) 100%);
+const Wrap = styled.section`
+  padding: 6rem 2rem;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
+  perspective: 1200px;
 `;
 
-const Title = styled(motion.h2)`
-  font-size: clamp(2rem, 4vw, 3rem);
-  background: linear-gradient(45deg, ${({ theme }) => theme.colors.primary}, ${({ theme }) => theme.colors.secondary});
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 3rem;
-  text-align: center;
-`;
-
-const TimelineWrapper = styled(motion.div).withConfig({
-  shouldForwardProp: (prop) => prop !== 'variants',
-})`
+const Line = styled.div`
   position: relative;
-  max-width: 800px;
+  max-width: 860px;
   width: 100%;
-
   &::before {
     content: '';
     position: absolute;
     left: 50%;
     top: 0;
     bottom: 0;
-    width: 2px;
-    background: linear-gradient(to bottom, ${({ theme }) => theme.colors.primary}, ${({ theme }) => theme.colors.secondary});
+    width: 3px;
     transform: translateX(-50%);
-
-    @media (max-width: 768px) {
-      left: 30px;
-    }
+    background: linear-gradient(#38bdf8, #94a3b8, #2dd4bf);
+    box-shadow: 0 0 24px rgba(0,212,255,0.5);
+    border-radius: 4px;
+    @media (max-width: 768px) { left: 22px; }
   }
 `;
 
-const TimelineItem = styled(motion.div).withConfig({
-  shouldForwardProp: (prop) => prop !== 'variants',
-})`
+const Item = styled(motion.div)<{ $left: boolean }>`
   display: flex;
-  justify-content: flex-end;
-  padding-right: 50%;
-  margin-bottom: 2rem;
+  justify-content: ${(p) => (p.$left ? 'flex-start' : 'flex-end')};
+  padding: ${(p) => (p.$left ? '0 52% 0 0' : '0 0 0 52%')};
+  margin-bottom: 1.6rem;
   position: relative;
-
-  &:nth-child(even) {
-    justify-content: flex-start;
-    padding-right: 0;
-    padding-left: 50%;
-  }
-
-  @media (max-width: 768px) {
-    justify-content: flex-start !important;
-    padding-left: 80px !important;
-    padding-right: 0 !important;
-  }
+  transform-style: preserve-3d;
+  @media (max-width: 768px) { padding: 0 0 0 58px !important; justify-content: flex-start !important; }
 `;
 
-const TimelineContent = styled.div`
-  background: ${({ theme }) => theme.colors.surface};
+const Card = styled.div`
+  border-radius: 18px;
+  padding: 1.6rem;
+  width: 100%;
+  max-width: 380px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03));
+  border: 1px solid rgba(255,255,255,0.14);
   backdrop-filter: blur(20px);
-  border-radius: 20px;
-  padding: 2rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: ${({ theme }) => theme.shadows.card};
-  max-width: 400px;
-  position: relative;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    width: 0;
-    height: 0;
-    border-style: solid;
-    transform: translateY(-50%);
-  }
-
-  ${TimelineItem}:nth-child(even) &::before {
-    right: -10px;
-    border-width: 10px 0 10px 10px;
-    border-color: transparent transparent transparent ${({ theme }) => theme.colors.surface};
-  }
-
-  ${TimelineItem}:not(:nth-child(even)) &::before {
-    left: -10px;
-    border-width: 10px 10px 10px 0;
-    border-color: transparent ${({ theme }) => theme.colors.surface} transparent transparent;
-  }
-
-  @media (max-width: 768px) {
-    &::before {
-      left: -10px !important;
-      border-width: 10px 10px 10px 0 !important;
-      border-color: transparent ${({ theme }) => theme.colors.surface} transparent transparent !important;
-    }
-  }
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+  transform: translateZ(24px) rotateY(-2deg);
+  transition: transform 0.4s ease;
+  &:hover { transform: translateZ(46px) rotateY(0deg) scale(1.02); }
 `;
 
-const TimelineDot = styled.div`
+const Dot = styled.div`
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 20px;
-  height: 20px;
-  background: linear-gradient(45deg, ${({ theme }) => theme.colors.primary}, ${({ theme }) => theme.colors.secondary});
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
-
-  @media (max-width: 768px) {
-    left: 30px;
-  }
-`;
-
-const TimelineYear = styled.h3`
-  font-size: 1.2rem;
-  color: ${({ theme }) => theme.colors.primary};
-  margin-bottom: 0.5rem;
-  font-weight: bold;
-`;
-
-const TimelineTitle = styled.h4`
-  font-size: 1.1rem;
-  color: ${({ theme }) => theme.colors.text};
-  margin-bottom: 0.5rem;
-`;
-
-const TimelineDescription = styled.p`
-  font-size: 0.9rem;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  line-height: 1.5;
+  transform: translate(-50%, -50%) translateZ(40px);
+  background: radial-gradient(circle at 30% 30%, #fff, #38bdf8 55%, #94a3b8);
+  box-shadow: 0 0 0 6px rgba(0,212,255,0.15), 0 0 26px rgba(0,212,255,0.8);
+  @media (max-width: 768px) { left: 22px; }
 `;
 
 const Timeline = () => {
-  const timelineData = [
-    {
-      year: '2020',
-      title: 'Started Learning Programming',
-      description: 'Began my journey with HTML, CSS, and JavaScript. Built my first static websites and learned the basics of web development.'
-    },
-    {
-      year: '2021',
-      title: 'Discovered React',
-      description: 'Fell in love with React and its component-based architecture. Started building interactive web applications and learning modern JavaScript.'
-    },
-    {
-      year: '2022',
-      title: 'Full-Stack Development',
-      description: 'Expanded my skills to include Node.js, Express, and databases. Built complete web applications with both frontend and backend.'
-    },
-    {
-      year: '2023',
-      title: 'Advanced Technologies',
-      description: 'Dived into TypeScript, Next.js, and cloud technologies. Started contributing to open-source projects and building complex applications.'
-    },
-    {
-      year: '2024',
-      title: 'Professional Growth',
-      description: 'Focused on best practices, performance optimization, and UI/UX design. Working on real-world projects and expanding my portfolio.'
-    }
+  const data = [
+    { year: '2022 — Origin', title: 'Started building for the web', desc: 'HTML/CSS/JS foundations, first 3D CSS experiments and static sites.' },
+    { year: '2023 — Ignition', title: 'React + motion obsession', desc: 'Component architecture, Framer Motion, glassmorphism and micro-interactions.' },
+    { year: '2024 — Depth', title: 'Full-stack + real 3D', desc: 'Next.js, Node APIs, Three.js / R3F — products with true spatial depth.' },
+    { year: '2025 — Beyond', title: 'Immersive product craft', desc: 'Shipping fast, accessible, WebGL-rich experiences that feel alive.' },
   ];
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        duration: 0.5,
-        staggerChildren: 0.3
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, x: -50 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.5 } }
-  };
-
   return (
-    <TimelineContainer id="timeline">
-      <Title
-        initial={{ opacity: 0, y: 50 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        viewport={{ once: true }}
-      >
-        Learning Journey
-      </Title>
-      <TimelineWrapper
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-      >
-        {timelineData.map((item, index) => (
-          <TimelineItem key={index} variants={itemVariants}>
-            <TimelineContent>
-              <TimelineYear>{item.year}</TimelineYear>
-              <TimelineTitle>{item.title}</TimelineTitle>
-              <TimelineDescription>{item.description}</TimelineDescription>
-            </TimelineContent>
-            <TimelineDot />
-          </TimelineItem>
+    <Wrap id="timeline">
+      <SectionHeading eyebrow="04 • Journey" title="Flight path" sub="A glowing 3D timeline — scroll to travel through time." />
+      <Line>
+        {data.map((d, i) => (
+          <Item key={d.year} $left={i % 2 === 0} initial={{ opacity: 0, x: i % 2 === 0 ? -60 : 60, rotateY: 12 }} whileInView={{ opacity: 1, x: 0, rotateY: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.6 }}>
+            <Card>
+              <div style={{ color: '#67e8f9', fontWeight: 800, letterSpacing: '0.08em' }}>{d.year}</div>
+              <h4 style={{ margin: '0.5rem 0' }}>{d.title}</h4>
+              <p style={{ color: 'rgba(255,255,255,0.65)', lineHeight: 1.6, fontSize: '0.95rem' }}>{d.desc}</p>
+            </Card>
+            <Dot />
+          </Item>
         ))}
-      </TimelineWrapper>
-    </TimelineContainer>
+      </Line>
+    </Wrap>
   );
 };
 

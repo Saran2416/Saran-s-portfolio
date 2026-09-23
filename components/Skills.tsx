@@ -3,168 +3,111 @@
 import React from 'react';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
-import '../app/theme';
+import TiltCard from './TiltCard';
+import SectionHeading from './SectionHeading';
 
-const SkillsContainer = styled.section`
-  padding: 5rem 2rem;
-  background: linear-gradient(135deg, ${({ theme }) => theme.colors.background} 0%, rgba(26, 26, 46, 0.5) 100%);
+const Wrap = styled.section`
+  padding: 6rem 2rem;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
+  perspective: 1400px;
 `;
 
-const Title = styled(motion.h2)`
-  font-size: clamp(2rem, 4vw, 3rem);
-  background: linear-gradient(45deg, ${({ theme }) => theme.colors.primary}, ${({ theme }) => theme.colors.secondary});
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 3rem;
-  text-align: center;
-`;
-
-const SkillsGrid = styled(motion.div).withConfig({
-  shouldForwardProp: (prop) => prop !== 'variants',
-})`
+const Grid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
-  max-width: 1200px;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.4rem;
+  max-width: 1180px;
   width: 100%;
 `;
 
-const SkillCard = styled(motion.div).withConfig({
-  shouldForwardProp: (prop) => prop !== 'variants',
-})`
-  background: ${({ theme }) => theme.colors.surface};
-  backdrop-filter: blur(20px);
+const Card = styled.div`
   border-radius: 20px;
-  padding: 2rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: ${({ theme }) => theme.shadows.card};
-  transition: all 0.3s ease;
+  padding: 1.8rem;
+  height: 100%;
+  transform-style: preserve-3d;
+  background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03));
+  border: 1px solid rgba(255,255,255,0.13);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.2);
   position: relative;
-  overflow: hidden;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-    transition: left 0.5s;
-  }
-
-  &:hover::before {
-    left: 100%;
-  }
-
-  &:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-  }
 `;
 
-const SkillTitle = styled.h3`
-  font-size: 1.5rem;
-  color: ${({ theme }) => theme.colors.text};
-  margin-bottom: 1rem;
+const Top = styled.div`
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.9rem;
+  margin-bottom: 1.1rem;
+  transform: translateZ(30px);
 `;
 
-const SkillIcon = styled.span`
-  font-size: 2rem;
+const Icon = styled.div`
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(148,163,184,0.14));
+  border: 1px solid rgba(255,255,255,0.2);
+  box-shadow: 0 10px 26px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+  transform: translateZ(40px) rotateX(8deg);
 `;
 
-const ProgressBar = styled.div`
-  width: 100%;
-  height: 8px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
+const Bar = styled.div`
+  height: 10px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.08);
   overflow: hidden;
-  margin-bottom: 1rem;
+  transform: translateZ(20px);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
 `;
 
-const ProgressFill = styled(motion.div)`
+const Fill = styled(motion.div)`
   height: 100%;
-  background: linear-gradient(45deg, ${({ theme }) => theme.colors.primary}, ${({ theme }) => theme.colors.secondary});
-  border-radius: 4px;
-`;
-
-const SkillLevel = styled.span`
-  font-size: 0.9rem;
-  color: ${({ theme }) => theme.colors.textSecondary};
+  border-radius: 8px;
+  background: linear-gradient(90deg, #38bdf8, #2dd4bf);
+  box-shadow: 0 0 18px rgba(0,212,255,0.6);
 `;
 
 const Skills = () => {
   const skills = [
-    { name: 'JavaScript', level: 85, icon: '🟨' },
-    { name: 'React', level: 80, icon: '⚛️' },
-    { name: 'TypeScript', level: 75, icon: '🔷' },
-    { name: 'Node.js', level: 70, icon: '🟢' },
-    { name: 'Python', level: 65, icon: '🐍' },
-    { name: 'CSS/SCSS', level: 90, icon: '🎨' },
-    { name: 'HTML', level: 95, icon: '🏗️' },
-    { name: 'Git', level: 80, icon: '📚' },
+    { name: 'JavaScript', level: 85, icon: '🟨', d: 'ES2024 • Async • DOM 3D' },
+    { name: 'React / Next.js', level: 88, icon: '⚛️', d: 'RSC • R3F • Framer Motion' },
+    { name: 'TypeScript', level: 78, icon: '🔷', d: 'Strict • Generics • Zod' },
+    { name: 'Node.js', level: 74, icon: '🟢', d: 'API • Auth • Realtime' },
+    { name: 'Three.js / 3D', level: 72, icon: '◈', d: 'R3F • Shaders • Motion' },
+    { name: 'CSS / Motion', level: 92, icon: '🎨', d: '3D transforms • Glass' },
+    { name: 'Python', level: 65, icon: '🐍', d: 'Scripting • APIs • AI' },
+    { name: 'Git / DevOps', level: 80, icon: '📚', d: 'CI • Vercel • Docker' },
   ];
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        duration: 0.5,
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const cardVariants = {
-    hidden: { opacity: 0, y: 50 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
-  };
-
   return (
-    <SkillsContainer id="skills">
-      <Title
-        initial={{ opacity: 0, y: 50 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        viewport={{ once: true }}
-      >
-        My Skills
-      </Title>
-      <SkillsGrid
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-      >
-        {skills.map((skill, index) => (
-          <SkillCard key={index} variants={cardVariants}>
-            <SkillTitle>
-              <SkillIcon>{skill.icon}</SkillIcon>
-              {skill.name}
-            </SkillTitle>
-            <ProgressBar>
-              <ProgressFill
-                initial={{ width: 0 }}
-                whileInView={{ width: `${skill.level}%` }}
-                transition={{ duration: 1, delay: 0.2 }}
-                viewport={{ once: true }}
-              />
-            </ProgressBar>
-            <SkillLevel>{skill.level}% Proficiency</SkillLevel>
-          </SkillCard>
+    <Wrap id="skills">
+      <SectionHeading eyebrow="02 • Arsenal" title="Skills with dimension" sub="Hover any card — true 3D tilt, glare and depth-layered UI." />
+      <Grid>
+        {skills.map((s, i) => (
+          <TiltCard key={s.name} max={13}>
+            <Card>
+              <Top>
+                <Icon>{s.icon}</Icon>
+                <div>
+                  <div style={{ fontWeight: 800, transform: 'translateZ(10px)' }}>{s.name}</div>
+                  <div style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.6)' }}>{s.d}</div>
+                </div>
+                <span style={{ marginLeft: 'auto', fontWeight: 800, color: '#67e8f9' }}>{s.level}%</span>
+              </Top>
+              <Bar>
+                <Fill initial={{ width: 0 }} whileInView={{ width: `${s.level}%` }} viewport={{ once: true }} transition={{ duration: 1.1, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }} />
+              </Bar>
+            </Card>
+          </TiltCard>
         ))}
-      </SkillsGrid>
-    </SkillsContainer>
+      </Grid>
+    </Wrap>
   );
 };
 
