@@ -180,7 +180,7 @@ const Header = () => {
           </Logo>
           <Nav>
             {links.map(([id, label]) => (
-              <NavLink key={id} $active={active === id} onClick={() => go(id)} whileTap={{ scale: 0.96 }}>
+              <NavLink key={id} $active={active === id} onClick={() => go(id)}>
                 {label}
               </NavLink>
             ))}

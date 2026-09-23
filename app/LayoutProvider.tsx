@@ -27,6 +27,10 @@ const GlobalStyle = createGlobalStyle`
   @media (pointer: coarse) {
     body { cursor: auto; }
   }
+  /* Native cursors stay usable where text is entered */
+  input, textarea { cursor: text; }
+  select { cursor: auto; }
+  input[type='submit'], input[type='button'], button { cursor: pointer; }
   a { text-decoration: none; color: inherit; }
   ::selection { background: rgba(56,189,248,0.3); }
 

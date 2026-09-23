@@ -28,6 +28,7 @@ const Card = styled.div`
   border-radius: 22px;
   padding: 0;
   overflow: hidden;
+  isolation: isolate;
   height: 100%;
   transform-style: preserve-3d;
   background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03));

@@ -347,9 +347,6 @@ const Header = ()=>{
                             children: links.map(([id, label])=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(NavLink, {
                                     $active: active === id,
                                     onClick: ()=>go(id),
-                                    whileTap: {
-                                        scale: 0.96
-                                    },
                                     children: label
                                 }, id, false, {
                                     fileName: "[project]/components/Header.tsx",
@@ -628,33 +625,11 @@ var _s = __turbopack_context__.k.signature();
 ;
 ;
 ;
-const glow = __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$styled$2d$components$2f$dist$2f$styled$2d$components$2e$browser$2e$esm$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["keyframes"]`
-  0%, 100% {
-    box-shadow: 0 0 10px rgba(0, 212, 255, 0.5), 0 0 20px rgba(0, 212, 255, 0.3);
-  }
-  50% {
-    box-shadow: 0 0 20px rgba(56, 189, 248, 0.8), 0 0 40px rgba(56, 189, 248, 0.5), 0 0 60px rgba(45, 212, 191, 0.3);
-  }
-`;
-const pulse = __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$styled$2d$components$2f$dist$2f$styled$2d$components$2e$browser$2e$esm$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["keyframes"]`
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.2);
-  }
-  100% {
-    transform: scale(1);
-  }
-`;
-const float = __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$styled$2d$components$2f$dist$2f$styled$2d$components$2e$browser$2e$esm$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["keyframes"]`
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
-`;
+// Diamond glass reticle cursor — slate glass diamond + sky core.
+// Position is written straight to the DOM inside a rAF loop, so the
+// cursor stays at full frame rate and never re-renders React on move.
+// It hides over (or when focus is inside) text-entry elements so the
+// native I-beam is always usable, and stays off on touch devices.
 const CursorCore = __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$styled$2d$components$2f$dist$2f$styled$2d$components$2e$browser$2e$esm$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].div.withConfig({
     displayName: "CustomCursor__CursorCore",
     componentId: "sc-90b539b1-0"
@@ -662,35 +637,37 @@ const CursorCore = __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$
   position: fixed;
   top: 0;
   left: 0;
-  width: 12px;
-  height: 12px;
-  background: linear-gradient(45deg, #00d4ff, #00ffcc);
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: #38bdf8;
   border-radius: 50%;
   pointer-events: none;
   z-index: 9999;
-  animation: ${glow} 2s ease-in-out infinite, ${pulse} 1.5s ease-in-out infinite;
-  box-shadow: 0 0 20px rgba(0, 212, 255, 0.6);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+  will-change: transform;
 `;
 _c = CursorCore;
-const CursorRing = __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$styled$2d$components$2f$dist$2f$styled$2d$components$2e$browser$2e$esm$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].div.withConfig({
-    displayName: "CustomCursor__CursorRing",
+const CursorDiamond = __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$styled$2d$components$2f$dist$2f$styled$2d$components$2e$browser$2e$esm$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].div.withConfig({
+    displayName: "CustomCursor__CursorDiamond",
     componentId: "sc-90b539b1-1"
 })`
   position: fixed;
   top: 0;
   left: 0;
-  width: 50px;
-  height: 50px;
-  border: 2px solid transparent;
-  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border: 1.5px solid rgba(148, 163, 184, 0.7);
+  border-radius: 8px;
   pointer-events: none;
   z-index: 9998;
-  background: conic-gradient(from 0deg, #38bdf8, #2dd4bf, #94a3b8, #38bdf8);
-  -webkit-mask: radial-gradient(circle, transparent 40%, black 100%);
-  mask: radial-gradient(circle, transparent 40%, black 100%);
-  transition: transform 0.15s ease-out;
+  background: rgba(56, 189, 248, 0.05);
+  backdrop-filter: blur(2px);
+  will-change: transform;
+  transition: border-color 0.22s ease, background 0.22s ease;
 `;
-_c1 = CursorRing;
+_c1 = CursorDiamond;
 const TrailDot = __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$styled$2d$components$2f$dist$2f$styled$2d$components$2e$browser$2e$esm$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].div.withConfig({
     displayName: "CustomCursor__TrailDot",
     componentId: "sc-90b539b1-2"
@@ -700,178 +677,191 @@ const TrailDot = __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f
   left: 0;
   width: ${(props)=>props.size}px;
   height: ${(props)=>props.size}px;
-  background: radial-gradient(circle, rgba(0, 212, 255, ${(props)=>props.opacity}), rgba(0, 255, 204, ${(props)=>props.opacity * 0.5}));
+  background: radial-gradient(circle, rgba(148, 163, 184, ${(props)=>props.opacity}), transparent 70%);
   border-radius: 50%;
   pointer-events: none;
   z-index: 9997;
-  box-shadow: 0 0 ${(props)=>props.size * 2}px rgba(0, 212, 255, ${(props)=>props.opacity * 0.6});
 `;
 _c2 = TrailDot;
-const CursorLabel = __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$styled$2d$components$2f$dist$2f$styled$2d$components$2e$browser$2e$esm$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].div.withConfig({
-    displayName: "CustomCursor__CursorLabel",
-    componentId: "sc-90b539b1-3"
-})`
-  position: fixed;
-  top: 0;
-  left: 0;
-  font-size: 0.8rem;
-  color: #00d4ff;
-  pointer-events: none;
-  z-index: 9996;
-  font-weight: 600;
-  text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-`;
-_c3 = CursorLabel;
+const EDITABLE = 'input, textarea, select, [contenteditable="true"]';
+const INTERACTIVE = 'a, button, [role="button"]';
+const isEditingContext = ()=>{
+    const ae = document.activeElement;
+    return !!ae?.closest?.(EDITABLE);
+};
 const CustomCursor = ()=>{
     _s();
-    const [mousePosition, setMousePosition] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])({
-        x: 0,
-        y: 0
+    const dotRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])(null);
+    const ringRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])(null);
+    const mouse = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])({
+        x: -100,
+        y: -100
     });
-    const [isHovering, setIsHovering] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
+    const ring = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])({
+        x: -100,
+        y: -100,
+        size: 30
+    });
+    const hovering = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])(false);
+    const frame = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])(0);
+    const idRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])(0);
+    const [enabled, setEnabled] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [hidden, setHidden] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(true);
+    const [hot, setHot] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
     const [trail, setTrail] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])([]);
-    const [label, setLabel] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])('');
-    const trailIdRef = __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].useRef(0);
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
         "CustomCursor.useEffect": ()=>{
-            let frameCount = 0;
-            const updateMousePosition = {
-                "CustomCursor.useEffect.updateMousePosition": (e)=>{
-                    setMousePosition({
+            if (window.matchMedia('(pointer: coarse)').matches) return;
+            setEnabled(true);
+            setHidden(isEditingContext());
+            let raf = 0;
+            const loop = {
+                "CustomCursor.useEffect.loop": ()=>{
+                    // Dot snaps to the pointer; the diamond trails with a soft lag.
+                    if (dotRef.current) {
+                        dotRef.current.style.transform = `translate3d(${mouse.current.x}px, ${mouse.current.y}px, 0)`;
+                    }
+                    if (ringRef.current) {
+                        ring.current.x += (mouse.current.x - ring.current.x) * 0.22;
+                        ring.current.y += (mouse.current.y - ring.current.y) * 0.22;
+                        const target = hovering.current ? 44 : 30;
+                        ring.current.size += (target - ring.current.size) * 0.18;
+                        const s = ring.current.size;
+                        ringRef.current.style.transform = `translate3d(${ring.current.x}px, ${ring.current.y}px, 0) rotate(45deg)`;
+                        ringRef.current.style.width = `${s}px`;
+                        ringRef.current.style.height = `${s}px`;
+                        ringRef.current.style.margin = `${-s / 2}px 0 0 ${-s / 2}px`;
+                    }
+                    raf = requestAnimationFrame(loop);
+                }
+            }["CustomCursor.useEffect.loop"];
+            raf = requestAnimationFrame(loop);
+            const onMove = {
+                "CustomCursor.useEffect.onMove": (e)=>{
+                    const t = e.target;
+                    mouse.current = {
                         x: e.clientX,
                         y: e.clientY
-                    });
-                    // Add trail effect every 2 frames
-                    frameCount++;
-                    if (frameCount % 2 === 0) {
-                        const newTrailPoint = {
+                    };
+                    const editable = !!t?.closest?.(EDITABLE) || isEditingContext();
+                    setHidden({
+                        "CustomCursor.useEffect.onMove": (h)=>h === editable ? h : editable
+                    }["CustomCursor.useEffect.onMove"]);
+                    const hov = !!t?.closest?.(INTERACTIVE);
+                    hovering.current = hov;
+                    setHot({
+                        "CustomCursor.useEffect.onMove": (prev)=>prev === hov ? prev : hov
+                    }["CustomCursor.useEffect.onMove"]);
+                    frame.current++;
+                    if (frame.current % 4 === 0 && !editable) {
+                        const p = {
                             x: e.clientX,
                             y: e.clientY,
-                            id: trailIdRef.current++,
-                            opacity: 1,
+                            id: idRef.current++,
+                            opacity: 0.35,
                             size: 8
                         };
                         setTrail({
-                            "CustomCursor.useEffect.updateMousePosition": (prev)=>[
-                                    ...prev.slice(-15),
-                                    newTrailPoint
+                            "CustomCursor.useEffect.onMove": (prev)=>[
+                                    ...prev.slice(-7),
+                                    p
                                 ]
-                        }["CustomCursor.useEffect.updateMousePosition"]);
+                        }["CustomCursor.useEffect.onMove"]);
                     }
                 }
-            }["CustomCursor.useEffect.updateMousePosition"];
-            const handleMouseEnter = {
-                "CustomCursor.useEffect.handleMouseEnter": ()=>{
-                    setIsHovering(true);
-                    setLabel('Click');
+            }["CustomCursor.useEffect.onMove"];
+            const onFocusIn = {
+                "CustomCursor.useEffect.onFocusIn": (e)=>{
+                    const t = e.target;
+                    if (t?.closest?.(EDITABLE)) {
+                        setHidden(true);
+                        setTrail([]);
+                    }
                 }
-            }["CustomCursor.useEffect.handleMouseEnter"];
-            const handleMouseLeave = {
-                "CustomCursor.useEffect.handleMouseLeave": ()=>{
-                    setIsHovering(false);
-                    setLabel('');
-                }
-            }["CustomCursor.useEffect.handleMouseLeave"];
-            // Add hover effects for interactive elements
-            const interactiveElements = document.querySelectorAll('a, button, [role="button"], input, textarea');
-            interactiveElements.forEach({
-                "CustomCursor.useEffect": (el)=>{
-                    el.addEventListener('mouseenter', handleMouseEnter);
-                    el.addEventListener('mouseleave', handleMouseLeave);
-                }
-            }["CustomCursor.useEffect"]);
-            document.addEventListener('mousemove', updateMousePosition);
-            // Animate trail opacity decay
-            const trailInterval = setInterval({
-                "CustomCursor.useEffect.trailInterval": ()=>{
+            }["CustomCursor.useEffect.onFocusIn"];
+            const onFocusOut = {
+                "CustomCursor.useEffect.onFocusOut": ()=>setHidden(isEditingContext())
+            }["CustomCursor.useEffect.onFocusOut"];
+            const onLeave = {
+                "CustomCursor.useEffect.onLeave": ()=>setHidden(true)
+            }["CustomCursor.useEffect.onLeave"];
+            document.addEventListener('mousemove', onMove, {
+                passive: true
+            });
+            document.addEventListener('focusin', onFocusIn);
+            document.addEventListener('focusout', onFocusOut);
+            document.documentElement.addEventListener('mouseleave', onLeave);
+            const decay = setInterval({
+                "CustomCursor.useEffect.decay": ()=>{
                     setTrail({
-                        "CustomCursor.useEffect.trailInterval": (prev)=>prev.map({
-                                "CustomCursor.useEffect.trailInterval": (point)=>({
-                                        ...point,
-                                        opacity: point.opacity - 0.1,
-                                        size: Math.max(2, point.size - 0.5)
+                        "CustomCursor.useEffect.decay": (prev)=>prev.length === 0 ? prev : prev.map({
+                                "CustomCursor.useEffect.decay": (p)=>({
+                                        ...p,
+                                        opacity: p.opacity - 0.12,
+                                        size: Math.max(2, p.size - 0.8)
                                     })
-                            }["CustomCursor.useEffect.trailInterval"]).filter({
-                                "CustomCursor.useEffect.trailInterval": (point)=>point.opacity > 0.05
-                            }["CustomCursor.useEffect.trailInterval"])
-                    }["CustomCursor.useEffect.trailInterval"]);
+                            }["CustomCursor.useEffect.decay"]).filter({
+                                "CustomCursor.useEffect.decay": (p)=>p.opacity > 0.05
+                            }["CustomCursor.useEffect.decay"])
+                    }["CustomCursor.useEffect.decay"]);
                 }
-            }["CustomCursor.useEffect.trailInterval"], 30);
+            }["CustomCursor.useEffect.decay"], 40);
             return ({
                 "CustomCursor.useEffect": ()=>{
-                    document.removeEventListener('mousemove', updateMousePosition);
-                    interactiveElements.forEach({
-                        "CustomCursor.useEffect": (el)=>{
-                            el.removeEventListener('mouseenter', handleMouseEnter);
-                            el.removeEventListener('mouseleave', handleMouseLeave);
-                        }
-                    }["CustomCursor.useEffect"]);
-                    clearInterval(trailInterval);
+                    cancelAnimationFrame(raf);
+                    document.removeEventListener('mousemove', onMove);
+                    document.removeEventListener('focusin', onFocusIn);
+                    document.removeEventListener('focusout', onFocusOut);
+                    document.documentElement.removeEventListener('mouseleave', onLeave);
+                    clearInterval(decay);
                 }
             })["CustomCursor.useEffect"];
         }
     }["CustomCursor.useEffect"], []);
+    if (!enabled || hidden) return null;
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Fragment"], {
         children: [
-            trail.map((point)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(TrailDot, {
+            trail.map((p)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(TrailDot, {
+                    opacity: p.opacity,
+                    size: p.size,
                     style: {
-                        left: `${point.x - point.size / 2}px`,
-                        top: `${point.y - point.size / 2}px`
-                    },
-                    opacity: point.opacity,
-                    size: point.size
-                }, point.id, false, {
+                        left: p.x - p.size / 2,
+                        top: p.y - p.size / 2
+                    }
+                }, p.id, false, {
                     fileName: "[project]/components/CustomCursor.tsx",
-                    lineNumber: 173,
+                    lineNumber: 167,
                     columnNumber: 9
                 }, ("TURBOPACK compile-time value", void 0))),
-            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(CursorRing, {
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(CursorDiamond, {
+                ref: ringRef,
                 style: {
-                    left: `${mousePosition.x - 25}px`,
-                    top: `${mousePosition.y - 25}px`,
-                    transform: `scale(${isHovering ? 1.5 : 1})`
+                    borderColor: hot ? 'rgba(56,189,248,0.9)' : 'rgba(148,163,184,0.7)',
+                    background: hot ? 'rgba(56,189,248,0.12)' : 'rgba(56,189,248,0.05)'
                 }
             }, void 0, false, {
                 fileName: "[project]/components/CustomCursor.tsx",
-                lineNumber: 185,
+                lineNumber: 169,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(CursorCore, {
-                style: {
-                    left: `${mousePosition.x - 6}px`,
-                    top: `${mousePosition.y - 6}px`
-                }
+                ref: dotRef
             }, void 0, false, {
                 fileName: "[project]/components/CustomCursor.tsx",
-                lineNumber: 194,
-                columnNumber: 7
-            }, ("TURBOPACK compile-time value", void 0)),
-            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(CursorLabel, {
-                style: {
-                    left: `${mousePosition.x + 20}px`,
-                    top: `${mousePosition.y + 20}px`,
-                    opacity: isHovering ? 1 : 0
-                },
-                children: label
-            }, void 0, false, {
-                fileName: "[project]/components/CustomCursor.tsx",
-                lineNumber: 202,
+                lineNumber: 176,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0))
         ]
     }, void 0, true);
 };
-_s(CustomCursor, "EQGJtm0quQ4l3a72pjRG+cYh7Kc=");
-_c4 = CustomCursor;
+_s(CustomCursor, "Ua5IhUcB/09s6bXOXlDRPpWjWAE=");
+_c3 = CustomCursor;
 const __TURBOPACK__default__export__ = CustomCursor;
-var _c, _c1, _c2, _c3, _c4;
+var _c, _c1, _c2, _c3;
 __turbopack_context__.k.register(_c, "CursorCore");
-__turbopack_context__.k.register(_c1, "CursorRing");
+__turbopack_context__.k.register(_c1, "CursorDiamond");
 __turbopack_context__.k.register(_c2, "TrailDot");
-__turbopack_context__.k.register(_c3, "CursorLabel");
-__turbopack_context__.k.register(_c4, "CustomCursor");
+__turbopack_context__.k.register(_c3, "CustomCursor");
 if (typeof globalThis.$RefreshHelpers$ === 'object' && globalThis.$RefreshHelpers !== null) {
     __turbopack_context__.k.registerExports(__turbopack_context__.m, globalThis.$RefreshHelpers$);
 }
@@ -1507,6 +1497,10 @@ const GlobalStyle = __TURBOPACK__imported__module__$5b$project$5d2f$node_modules
   @media (pointer: coarse) {
     body { cursor: auto; }
   }
+  /* Native cursors stay usable where text is entered */
+  input, textarea { cursor: text; }
+  select { cursor: auto; }
+  input[type='submit'], input[type='button'], button { cursor: pointer; }
   a { text-decoration: none; color: inherit; }
   ::selection { background: rgba(56,189,248,0.3); }
 
@@ -1556,52 +1550,52 @@ const LayoutProvider = ({ children })=>{
         children: [
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(GlobalStyle, {}, void 0, false, {
                 fileName: "[project]/app/LayoutProvider.tsx",
-                lineNumber: 71,
+                lineNumber: 75,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ImmersiveBackground$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {}, void 0, false, {
                 fileName: "[project]/app/LayoutProvider.tsx",
-                lineNumber: 72,
+                lineNumber: 76,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             loading && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$LoadingScreen$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
                 onComplete: ()=>setLoading(false)
             }, void 0, false, {
                 fileName: "[project]/app/LayoutProvider.tsx",
-                lineNumber: 73,
+                lineNumber: 77,
                 columnNumber: 19
             }, ("TURBOPACK compile-time value", void 0)),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$CustomCursor$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {}, void 0, false, {
                 fileName: "[project]/app/LayoutProvider.tsx",
-                lineNumber: 74,
+                lineNumber: 78,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ScrollProgress$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {}, void 0, false, {
                 fileName: "[project]/app/LayoutProvider.tsx",
-                lineNumber: 75,
+                lineNumber: 79,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$Header$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {}, void 0, false, {
                 fileName: "[project]/app/LayoutProvider.tsx",
-                lineNumber: 76,
+                lineNumber: 80,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("main", {
                 children: children
             }, void 0, false, {
                 fileName: "[project]/app/LayoutProvider.tsx",
-                lineNumber: 77,
+                lineNumber: 81,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$Footer$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {}, void 0, false, {
                 fileName: "[project]/app/LayoutProvider.tsx",
-                lineNumber: 78,
+                lineNumber: 82,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0))
         ]
     }, void 0, true, {
         fileName: "[project]/app/LayoutProvider.tsx",
-        lineNumber: 70,
+        lineNumber: 74,
         columnNumber: 5
     }, ("TURBOPACK compile-time value", void 0));
 };

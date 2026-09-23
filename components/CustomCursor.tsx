@@ -1,94 +1,56 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import styled, { keyframes } from 'styled-components';
+import React, { useEffect, useRef, useState } from 'react';
+import styled from 'styled-components';
 import '../app/theme';
 
-const glow = keyframes`
-  0%, 100% {
-    box-shadow: 0 0 10px rgba(0, 212, 255, 0.5), 0 0 20px rgba(0, 212, 255, 0.3);
-  }
-  50% {
-    box-shadow: 0 0 20px rgba(56, 189, 248, 0.8), 0 0 40px rgba(56, 189, 248, 0.5), 0 0 60px rgba(45, 212, 191, 0.3);
-  }
-`;
-
-const pulse = keyframes`
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.2);
-  }
-  100% {
-    transform: scale(1);
-  }
-`;
-
-const float = keyframes`
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
-`;
-
+// Diamond glass reticle cursor — slate glass diamond + sky core.
+// Position is written straight to the DOM inside a rAF loop, so the
+// cursor stays at full frame rate and never re-renders React on move.
+// It hides over (or when focus is inside) text-entry elements so the
+// native I-beam is always usable, and stays off on touch devices.
 const CursorCore = styled.div`
   position: fixed;
   top: 0;
   left: 0;
-  width: 12px;
-  height: 12px;
-  background: linear-gradient(45deg, #00d4ff, #00ffcc);
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: #38bdf8;
   border-radius: 50%;
   pointer-events: none;
   z-index: 9999;
-  animation: ${glow} 2s ease-in-out infinite, ${pulse} 1.5s ease-in-out infinite;
-  box-shadow: 0 0 20px rgba(0, 212, 255, 0.6);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+  will-change: transform;
 `;
 
-const CursorRing = styled.div`
+const CursorDiamond = styled.div`
   position: fixed;
   top: 0;
   left: 0;
-  width: 50px;
-  height: 50px;
-  border: 2px solid transparent;
-  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border: 1.5px solid rgba(148, 163, 184, 0.7);
+  border-radius: 8px;
   pointer-events: none;
   z-index: 9998;
-  background: conic-gradient(from 0deg, #38bdf8, #2dd4bf, #94a3b8, #38bdf8);
-  -webkit-mask: radial-gradient(circle, transparent 40%, black 100%);
-  mask: radial-gradient(circle, transparent 40%, black 100%);
-  transition: transform 0.15s ease-out;
+  background: rgba(56, 189, 248, 0.05);
+  backdrop-filter: blur(2px);
+  will-change: transform;
+  transition: border-color 0.22s ease, background 0.22s ease;
 `;
 
 const TrailDot = styled.div<{ opacity: number; size: number }>`
   position: fixed;
   top: 0;
   left: 0;
-  width: ${props => props.size}px;
-  height: ${props => props.size}px;
-  background: radial-gradient(circle, rgba(0, 212, 255, ${props => props.opacity}), rgba(0, 255, 204, ${props => props.opacity * 0.5}));
+  width: ${(props) => props.size}px;
+  height: ${(props) => props.size}px;
+  background: radial-gradient(circle, rgba(148, 163, 184, ${(props) => props.opacity}), transparent 70%);
   border-radius: 50%;
   pointer-events: none;
   z-index: 9997;
-  box-shadow: 0 0 ${props => props.size * 2}px rgba(0, 212, 255, ${props => props.opacity * 0.6});
-`;
-
-const CursorLabel = styled.div`
-  position: fixed;
-  top: 0;
-  left: 0;
-  font-size: 0.8rem;
-  color: #00d4ff;
-  pointer-events: none;
-  z-index: 9996;
-  font-weight: 600;
-  text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
-  opacity: 0;
-  transition: opacity 0.3s ease;
 `;
 
 interface TrailPoint {
@@ -99,115 +61,119 @@ interface TrailPoint {
   size: number;
 }
 
+const EDITABLE = 'input, textarea, select, [contenteditable="true"]';
+const INTERACTIVE = 'a, button, [role="button"]';
+
+const isEditingContext = () => {
+  const ae = document.activeElement as HTMLElement | null;
+  return !!ae?.closest?.(EDITABLE);
+};
+
 const CustomCursor = () => {
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [isHovering, setIsHovering] = useState(false);
+  const dotRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const mouse = useRef({ x: -100, y: -100 });
+  const ring = useRef({ x: -100, y: -100, size: 30 });
+  const hovering = useRef(false);
+  const frame = useRef(0);
+  const idRef = useRef(0);
+
+  const [enabled, setEnabled] = useState(false);
+  const [hidden, setHidden] = useState(true);
+  const [hot, setHot] = useState(false);
   const [trail, setTrail] = useState<TrailPoint[]>([]);
-  const [label, setLabel] = useState('');
-  const trailIdRef = React.useRef(0);
 
   useEffect(() => {
-    let frameCount = 0;
-    const updateMousePosition = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    setEnabled(true);
+    setHidden(isEditingContext());
 
-      // Add trail effect every 2 frames
-      frameCount++;
-      if (frameCount % 2 === 0) {
-        const newTrailPoint: TrailPoint = {
-          x: e.clientX,
-          y: e.clientY,
-          id: trailIdRef.current++,
-          opacity: 1,
-          size: 8,
-        };
-        setTrail(prev => [...prev.slice(-15), newTrailPoint]);
+    let raf = 0;
+    const loop = () => {
+      // Dot snaps to the pointer; the diamond trails with a soft lag.
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${mouse.current.x}px, ${mouse.current.y}px, 0)`;
+      }
+      if (ringRef.current) {
+        ring.current.x += (mouse.current.x - ring.current.x) * 0.22;
+        ring.current.y += (mouse.current.y - ring.current.y) * 0.22;
+        const target = hovering.current ? 44 : 30;
+        ring.current.size += (target - ring.current.size) * 0.18;
+        const s = ring.current.size;
+        ringRef.current.style.transform = `translate3d(${ring.current.x}px, ${ring.current.y}px, 0) rotate(45deg)`;
+        ringRef.current.style.width = `${s}px`;
+        ringRef.current.style.height = `${s}px`;
+        ringRef.current.style.margin = `${-s / 2}px 0 0 ${-s / 2}px`;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+
+    const onMove = (e: MouseEvent) => {
+      const t = e.target as HTMLElement | null;
+      mouse.current = { x: e.clientX, y: e.clientY };
+      const editable = !!t?.closest?.(EDITABLE) || isEditingContext();
+      setHidden((h) => (h === editable ? h : editable));
+      const hov = !!t?.closest?.(INTERACTIVE);
+      hovering.current = hov;
+      setHot((prev) => (prev === hov ? prev : hov));
+
+      frame.current++;
+      if (frame.current % 4 === 0 && !editable) {
+        const p: TrailPoint = { x: e.clientX, y: e.clientY, id: idRef.current++, opacity: 0.35, size: 8 };
+        setTrail((prev) => [...prev.slice(-7), p]);
       }
     };
 
-    const handleMouseEnter = () => {
-      setIsHovering(true);
-      setLabel('Click');
+    const onFocusIn = (e: FocusEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest?.(EDITABLE)) {
+        setHidden(true);
+        setTrail([]);
+      }
     };
-    const handleMouseLeave = () => {
-      setIsHovering(false);
-      setLabel('');
-    };
+    const onFocusOut = () => setHidden(isEditingContext());
+    const onLeave = () => setHidden(true);
 
-    // Add hover effects for interactive elements
-    const interactiveElements = document.querySelectorAll('a, button, [role="button"], input, textarea');
-    interactiveElements.forEach(el => {
-      el.addEventListener('mouseenter', handleMouseEnter);
-      el.addEventListener('mouseleave', handleMouseLeave);
-    });
-
-    document.addEventListener('mousemove', updateMousePosition);
-
-    // Animate trail opacity decay
-    const trailInterval = setInterval(() => {
-      setTrail(prev =>
-        prev
-          .map(point => ({
-            ...point,
-            opacity: point.opacity - 0.1,
-            size: Math.max(2, point.size - 0.5),
-          }))
-          .filter(point => point.opacity > 0.05)
+    document.addEventListener('mousemove', onMove, { passive: true });
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
+    document.documentElement.addEventListener('mouseleave', onLeave);
+    const decay = setInterval(() => {
+      setTrail((prev) =>
+        prev.length === 0
+          ? prev
+          : prev
+              .map((p) => ({ ...p, opacity: p.opacity - 0.12, size: Math.max(2, p.size - 0.8) }))
+              .filter((p) => p.opacity > 0.05)
       );
-    }, 30);
+    }, 40);
 
     return () => {
-      document.removeEventListener('mousemove', updateMousePosition);
-      interactiveElements.forEach(el => {
-        el.removeEventListener('mouseenter', handleMouseEnter);
-        el.removeEventListener('mouseleave', handleMouseLeave);
-      });
-      clearInterval(trailInterval);
+      cancelAnimationFrame(raf);
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusout', onFocusOut);
+      document.documentElement.removeEventListener('mouseleave', onLeave);
+      clearInterval(decay);
     };
   }, []);
 
+  if (!enabled || hidden) return null;
+
   return (
     <>
-      {/* Trail effect */}
-      {trail.map(point => (
-        <TrailDot
-          key={point.id}
-          style={{
-            left: `${point.x - point.size / 2}px`,
-            top: `${point.y - point.size / 2}px`,
-          }}
-          opacity={point.opacity}
-          size={point.size}
-        />
+      {trail.map((p) => (
+        <TrailDot key={p.id} opacity={p.opacity} size={p.size} style={{ left: p.x - p.size / 2, top: p.y - p.size / 2 }} />
       ))}
-
-      {/* Main cursor ring */}
-      <CursorRing
+      <CursorDiamond
+        ref={ringRef}
         style={{
-          left: `${mousePosition.x - 25}px`,
-          top: `${mousePosition.y - 25}px`,
-          transform: `scale(${isHovering ? 1.5 : 1})`,
+          borderColor: hot ? 'rgba(56,189,248,0.9)' : 'rgba(148,163,184,0.7)',
+          background: hot ? 'rgba(56,189,248,0.12)' : 'rgba(56,189,248,0.05)',
         }}
       />
-
-      {/* Cursor core */}
-      <CursorCore
-        style={{
-          left: `${mousePosition.x - 6}px`,
-          top: `${mousePosition.y - 6}px`,
-        }}
-      />
-
-      {/* Hover label */}
-      <CursorLabel
-        style={{
-          left: `${mousePosition.x + 20}px`,
-          top: `${mousePosition.y + 20}px`,
-          opacity: isHovering ? 1 : 0,
-        }}
-      >
-        {label}
-      </CursorLabel>
+      <CursorCore ref={dotRef} />
     </>
   );
 };

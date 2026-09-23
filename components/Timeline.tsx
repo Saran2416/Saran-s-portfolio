@@ -49,6 +49,8 @@ const Card = styled.div`
   padding: 1.6rem;
   width: 100%;
   max-width: 380px;
+  overflow: hidden;
+  isolation: isolate;
   background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03));
   border: 1px solid rgba(255,255,255,0.14);
   backdrop-filter: blur(20px);

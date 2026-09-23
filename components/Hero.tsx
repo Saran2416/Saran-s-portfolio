@@ -3,7 +3,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import styled, { keyframes } from 'styled-components';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useSpring, useTransform, useAnimationFrame, animate } from 'framer-motion';
 import '../app/theme';
 
 const Hero3D = dynamic(() => import('./Hero3D'), { ssr: false });
@@ -19,10 +19,7 @@ const floatY = keyframes`
   50% { transform: translateY(-16px) translateZ(30px) rotateX(4deg) rotateY(-4deg); }
 `;
 
-const spinCube = keyframes`
-  from { transform: rotateX(-14deg) rotateY(0deg); }
-  to { transform: rotateX(-14deg) rotateY(360deg); }
-`;
+/* Cube spin is now driven by useAnimationFrame (draggable) instead of CSS. */
 
 const spinRing = keyframes`
   from { transform: rotateX(72deg) rotateZ(0deg); }
@@ -217,14 +214,18 @@ const CubeScene = styled.div`
   transform: translateZ(50px);
   position: relative;
   z-index: 3;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  &:active { cursor: grabbing; }
 `;
 
-const Cube = styled.div`
+const Cube = styled(motion.div)`
   width: 100%;
   height: 100%;
   position: relative;
   transform-style: preserve-3d;
-  animation: ${spinCube} 16s linear infinite;
 `;
 
 const Face = styled.div<{ $bg: string; $t: string }>`
@@ -365,12 +366,51 @@ const Hero = () => {
   const rY = useTransform(sx, [-0.5, 0.5], [-6, 6]);
   const rX = useTransform(sy, [-0.5, 0.5], [5, -5]);
 
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  useEffect(() => {
-    const un1 = rX.on('change', (v) => setTilt((t) => ({ ...t, x: v })));
-    const un2 = rY.on('change', (v) => setTilt((t) => ({ ...t, y: v })));
-    return () => { un1(); un2(); };
-  }, [rX, rY]);
+  /* ---- Draggable cube: auto-spins when idle, follows pointer on drag ---- */
+  const cubeSpin = useMotionValue(0);
+  const cubeTilt = useMotionValue(-14);
+  const cubeDrag = useRef(false);
+  const cubeLast = useRef({ x: 0, y: 0 });
+  const cubeIdleSince = useRef(0);
+  const snapAnims = useRef<{ stop: () => void }[]>([]);
+  const [cubeHeld, setCubeHeld] = useState(false);
+
+  useAnimationFrame((_, delta) => {
+    if (!cubeDrag.current && performance.now() - cubeIdleSince.current > 2200) {
+      cubeSpin.set(cubeSpin.get() + (delta / 1000) * 24);
+    }
+  });
+
+  const onCubeDown = (e: React.PointerEvent) => {
+    // Cancel any in-flight snap-back so the drag takes over cleanly.
+    snapAnims.current.forEach((a) => a.stop());
+    snapAnims.current = [];
+    cubeDrag.current = true;
+    setCubeHeld(true);
+    cubeLast.current = { x: e.clientX, y: e.clientY };
+    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+  };
+  const onCubeMove = (e: React.PointerEvent) => {
+    if (!cubeDrag.current) return;
+    const dx = e.clientX - cubeLast.current.x;
+    const dy = e.clientY - cubeLast.current.y;
+    cubeLast.current = { x: e.clientX, y: e.clientY };
+    cubeSpin.set(cubeSpin.get() + dx * 0.45);
+    cubeTilt.set(Math.max(-65, Math.min(65, cubeTilt.get() - dy * 0.3)));
+  };
+  const onCubeUp = () => {
+    if (!cubeDrag.current) return;
+    cubeDrag.current = false;
+    setCubeHeld(false);
+    // Glide back to the origin pose (nearest full turn + resting tilt),
+    // then auto-spin resumes once the idle window passes.
+    const homeSpin = Math.round(cubeSpin.get() / 360) * 360;
+    snapAnims.current = [
+      animate(cubeSpin, homeSpin, { type: 'spring', stiffness: 110, damping: 15 }),
+      animate(cubeTilt, -14, { type: 'spring', stiffness: 110, damping: 15 }),
+    ];
+    cubeIdleSince.current = performance.now();
+  };
 
   const onMouse = (e: React.MouseEvent) => {
     const r = wrapRef.current?.getBoundingClientRect();
@@ -419,8 +459,15 @@ const Hero = () => {
         <StageScale>
           <Halo />
           <Orbit />
-          <CubeScene>
-            <Cube>
+          <CubeScene
+            onPointerDown={onCubeDown}
+            onPointerMove={onCubeMove}
+            onPointerUp={onCubeUp}
+            onPointerCancel={onCubeUp}
+            onPointerLeave={onCubeUp}
+            title="Drag to rotate"
+          >
+            <Cube style={{ rotateX: cubeTilt, rotateY: cubeSpin }}>
               <Face $bg="linear-gradient(135deg, rgba(56,189,248,0.32), rgba(15,35,48,0.72))" $t="translateZ(100px)">
                 <span className="face-icon">⚛</span><span className="face-label">REACT</span><span className="face-sub">88% • Frontend</span>
               </Face>
@@ -447,7 +494,7 @@ const Hero = () => {
           <Chip $x="3%" $y="74%" $z="90px" $delay="-3.8s">⬢ Node.js</Chip>
         </StageScale>
         <div style={{ position: 'absolute', bottom: 8, fontSize: '0.68rem', letterSpacing: '0.3em', color: 'rgba(255,255,255,0.4)', transform: `translateZ(20px)` }}>
-          3D TILT • {Math.round(tilt.y)}° / {Math.round(tilt.x)}°
+          {cubeHeld ? 'ROTATING — RELEASE TO RESUME' : '✥ DRAG THE CUBE TO ROTATE'}
         </div>
       </Stage>
 

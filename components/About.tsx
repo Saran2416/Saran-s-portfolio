@@ -31,7 +31,8 @@ const Card = styled.div`
   border-radius: 24px;
   padding: 2.6rem;
   height: 100%;
-  transform-style: preserve-3d;
+  overflow: hidden;
+  isolation: isolate;
   background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03));
   border: 1px solid rgba(255,255,255,0.14);
   backdrop-filter: blur(24px);
@@ -84,7 +85,8 @@ const Stat = styled(motion.div)`
 const Visual = styled.div`
   border-radius: 24px;
   padding: 1rem;
-  transform-style: preserve-3d;
+  overflow: hidden;
+  isolation: isolate;
   background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
   border: 1px solid rgba(255,255,255,0.12);
   backdrop-filter: blur(24px);
