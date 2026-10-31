@@ -14,6 +14,11 @@ const gradientShift = keyframes`
   100% { background-position: 0% 50%; }
 `;
 
+const shimmer = keyframes`
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+`;
+
 const floatY = keyframes`
   0%,100% { transform: translateY(0) translateZ(0) rotateX(0) rotateY(0); }
   50% { transform: translateY(-16px) translateZ(30px) rotateX(4deg) rotateY(-4deg); }
@@ -60,17 +65,31 @@ const Badge = styled(motion.div)`
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 1.2rem;
   border-radius: 999px;
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
-  color: #bff3ff;
-  background: rgba(0, 212, 255, 0.08);
-  border: 1px solid rgba(0, 212, 255, 0.28);
-  backdrop-filter: blur(12px);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 8px 32px rgba(0,212,255,0.15);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  color: #c7d2fe;
+  background: linear-gradient(90deg, rgba(99, 102, 241, 0.18) 0%, rgba(168, 85, 247, 0.14) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.4);
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 12px 40px rgba(99, 102, 241, 0.25), 0 0 60px rgba(168, 85, 247, 0.18);
   transform: translateZ(60px);
-  margin-bottom: 1.2rem;
+  margin-bottom: 1.4rem;
+  position: relative;
+  overflow: hidden;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.18) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: ${shimmer} 3s linear infinite;
+  }
+  & > * {
+    position: relative;
+    z-index: 1;
+  }
 `;
 
 const Caret = styled(motion.span)`
@@ -83,43 +102,43 @@ const Dot = styled.span`
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #00ffcc;
-  box-shadow: 0 0 12px #00ffcc;
+  background: #a78bfa;
+  box-shadow: 0 0 16px #a855f7, 0 0 32px rgba(168, 85, 247, 0.8);
   animation: ${pulseGlow} 2.2s ease-in-out infinite;
 `;
 
 const Name = styled(motion.h1)`
-  font-size: clamp(3rem, 7.5vw, 5.6rem);
-  line-height: 0.95;
-  margin: 0 0 0.6rem 0;
+  font-size: clamp(3.2rem, 8vw, 6.2rem);
+  line-height: 0.92;
+  margin: 0 0 0.8rem 0;
   font-weight: 900;
-  letter-spacing: -0.03em;
-  transform: translateZ(80px);
-  background: linear-gradient(92deg, #ffffff 5%, #e2e8f0 35%, #38bdf8 60%, #cbd5e1 85%, #ffffff 100%);
-  background-size: 220% 220%;
+  letter-spacing: -0.04em;
+  transform: translateZ(90px);
+  background: linear-gradient(95deg, #f8fafc 0%, #e0e7ff 25%, #a5b4fc 50%, #c084fc 75%, #f8fafc 100%);
+  background-size: 280% 280%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: ${gradientShift} 5s ease infinite;
-  filter: drop-shadow(0 10px 30px rgba(0,212,255,0.35)) drop-shadow(0 2px 0 rgba(0,0,0,0.7));
+  animation: ${gradientShift} 6s ease infinite;
+  filter: drop-shadow(0 20px 60px rgba(99, 102, 241, 0.4)) drop-shadow(0 4px 20px rgba(168, 85, 247, 0.3));
 `;
 
 const Role3D = styled.div`
-  font-size: clamp(1.4rem, 3.4vw, 2.2rem);
+  font-size: clamp(1.5rem, 3.6vw, 2.4rem);
   font-weight: 700;
-  margin: 0.4rem 0 1rem 0;
-  transform: translateZ(55px);
-  color: #fff;
-  text-shadow: 0 2px 0 rgba(0,0,0,0.6), 0 0 24px rgba(0,212,255,0.5);
-  min-height: 3rem;
+  margin: 0.6rem 0 1.2rem 0;
+  transform: translateZ(65px);
+  color: #e0e7ff;
+  text-shadow: 0 4px 30px rgba(99, 102, 241, 0.5), 0 0 40px rgba(168, 85, 247, 0.4);
+  min-height: 3.2rem;
 `;
 
 const Desc = styled(motion.p)`
-  font-size: 1.12rem;
-  line-height: 1.7;
-  color: rgba(255,255,255,0.72);
-  max-width: 560px;
-  transform: translateZ(35px);
+  font-size: 1.14rem;
+  line-height: 1.8;
+  color: rgba(226, 232, 240, 0.78);
+  max-width: 580px;
+  transform: translateZ(45px);
   @media (max-width: 980px) { margin: 0 auto; }
 `;
 
@@ -132,37 +151,57 @@ const BtnRow = styled(motion.div)`
 `;
 
 const BtnPrimary = styled(motion.a)`
-  padding: 1rem 2.1rem;
+  padding: 1rem 2.4rem;
   border-radius: 14px;
   font-weight: 800;
   letter-spacing: 0.02em;
-  color: #001016;
-  background: linear-gradient(135deg, #38bdf8, #2dd4bf);
-  border: 1px solid rgba(255,255,255,0.5);
-  box-shadow: 0 12px 32px rgba(0,212,255,0.35), inset 0 1px 0 #fff, inset 0 -3px 8px rgba(0,0,0,0.18);
+  color: #f8fafc;
+  background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+  background-size: 200% 200%;
+  border: 1px solid rgba(255,255,255,0.4);
+  box-shadow: 0 16px 50px rgba(99, 102, 241, 0.45), 0 0 80px rgba(168, 85, 247, 0.25), inset 0 1px 0 rgba(255,255,255,0.4);
   transform-style: preserve-3d;
   position: relative;
   cursor: pointer;
+  overflow: hidden;
+  transition: background-position 0.4s ease;
+  &:hover {
+    background-position: 100% 0%;
+  }
   &::after {
     content: '';
     position: absolute;
     inset: 6px;
     border-radius: 10px;
-    border: 1px solid rgba(255,255,255,0.35);
+    border: 1px solid rgba(255,255,255,0.25);
     pointer-events: none;
   }
 `;
 
 const BtnGhost = styled(motion.a)`
-  padding: 1rem 2.1rem;
+  padding: 1rem 2.4rem;
   border-radius: 14px;
   font-weight: 700;
-  color: #e6fdff;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.18);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.18);
+  color: #e0e7ff;
+  background: linear-gradient(145deg, rgba(129, 140, 248, 0.16) 0%, rgba(168, 85, 247, 0.12) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.4);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: 0 16px 40px rgba(5, 5, 16, 0.6), inset 0 1px 0 rgba(255,255,255,0.2);
   cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.12) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: ${shimmer} 4s linear infinite;
+  }
+  & > * {
+    position: relative;
+    z-index: 1;
+  }
 `;
 
 const MetaRow = styled(motion.div)`
@@ -174,8 +213,8 @@ const MetaRow = styled(motion.div)`
 `;
 
 const Meta = styled.div`
-  b { display: block; font-size: 1.6rem; color: #fff; text-shadow: 0 0 18px rgba(0,212,255,0.6); }
-  span { font-size: 0.85rem; color: rgba(255,255,255,0.6); letter-spacing: 0.06em; }
+  b { display: block; font-size: 1.8rem; color: #f8fafc; text-shadow: 0 0 24px rgba(129, 140, 248, 0.7), 0 0 40px rgba(168, 85, 247, 0.4); }
+  span { font-size: 0.82rem; color: rgba(226, 232, 240, 0.68); letter-spacing: 0.08em; }
 `;
 
 /* ---- Right 3D stage ---- */
@@ -425,7 +464,7 @@ const Hero = () => {
     <HeroContainer id="hero" ref={wrapRef} onMouseMove={onMouse}>
       <Left style={{ rotateX: rX, rotateY: rY }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9 }}>
         <Badge initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1 }}>
-          <Dot /> AVAILABLE FOR OPPORTUNITIES • COIMBATORE, IN
+          <Dot /> OPEN TO OPPORTUNITIES • COIMBATORE, IN
         </Badge>
         <Name initial={{ opacity: 0, y: 50, rotateX: -18 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}>
           S.Saran
@@ -435,14 +474,14 @@ const Hero = () => {
           <Caret animate={{ opacity: [1, 0, 1] }} transition={{ duration: 0.9, repeat: Infinity }}>▍</Caret>
         </Role3D>
         <Desc initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35, duration: 0.8 }}>
-          I build immersive, high-performance web experiences — from sleek full-stack apps to interactive 3D interfaces. Obsessed with depth, motion and pixel-perfect detail.
+          I craft elegant, high-performance web experiences — from robust full-stack applications to immersive 3D interfaces. Focused on scalability, precision, and delightful user experiences.
         </Desc>
         <BtnRow initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
-          <BtnPrimary onClick={() => scrollToSection('projects')} whileHover={{ scale: 1.06, rotateX: -6, y: -3 }} whileTap={{ scale: 0.96 }}>
-            ◈ Explore Work
+          <BtnPrimary onClick={() => scrollToSection('projects')} whileHover={{ scale: 1.05, rotateX: -4, y: -4 }} whileTap={{ scale: 0.98 }}>
+            ◈ View Projects
           </BtnPrimary>
-          <BtnGhost onClick={() => scrollToSection('contact')} whileHover={{ scale: 1.06, y: -3 }} whileTap={{ scale: 0.96 }}>
-            ✉ Contact Me
+          <BtnGhost onClick={() => scrollToSection('contact')} whileHover={{ scale: 1.05, y: -4 }} whileTap={{ scale: 0.98 }}>
+            ✉ Get In Touch
           </BtnGhost>
         </BtnRow>
         <MetaRow initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }}>

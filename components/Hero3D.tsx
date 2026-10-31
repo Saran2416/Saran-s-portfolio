@@ -19,11 +19,11 @@ function Knot() {
       <mesh ref={ref}>
         <torusKnotGeometry args={[0.82, 0.24, 160, 24]} />
         <meshStandardMaterial
-          color="#0b1c2c"
-          emissive="#00d4ff"
-          emissiveIntensity={0.45}
-          roughness={0.22}
-          metalness={0.9}
+          color="#10102a"
+          emissive="#818cf8"
+          emissiveIntensity={0.6}
+          roughness={0.18}
+          metalness={0.92}
         />
       </mesh>
     </Float>
@@ -66,17 +66,18 @@ const Hero3D = () => {
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
     >
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[4, 5, 4]} intensity={1.6} color="#a5f3fc" />
-      <pointLight position={[-5, -3, 2]} intensity={14} color="#94a3b8" />
-      <pointLight position={[5, 3, 2]} intensity={24} color="#38bdf8" />
-      <Stars radius={60} depth={30} count={1600} factor={3.2} saturation={0.6} fade speed={1} />
-      <Sparkles count={55} scale={[8, 5, 4]} size={3} speed={0.45} color="#a5f3fc" opacity={0.6} />
+      <ambientLight intensity={0.8} />
+      <directionalLight position={[4, 6, 4]} intensity={2} color="#e0e7ff" />
+      <pointLight position={[-5, -3, 2]} intensity={18} color="#a78bfa" />
+      <pointLight position={[5, 3, 2]} intensity={32} color="#818cf8" />
+      <pointLight position={[0, 2, -4]} intensity={16} color="#ec4899" />
+      <Stars radius={70} depth={40} count={2000} factor={4} saturation={0.8} fade speed={1.2} />
+      <Sparkles count={70} scale={[9, 6, 5]} size={4} speed={0.5} color="#c7d2fe" opacity={0.7} />
       <Knot />
-      <WireIco position={[-2.3, 1.1, 0]} scale={0.75} color="#2dd4bf" speed={0.5} />
-      <WireIco position={[2.3, -1, -0.3]} scale={0.65} color="#94a3b8" speed={0.7} />
-      <WireIco position={[1.9, 1.5, -1.2]} scale={0.38} color="#38bdf8" speed={0.9} />
-      <ContactShadows position={[0, -2, 0]} opacity={0.5} scale={10} blur={2.6} far={4} color="#00d4ff" />
+      <WireIco position={[-2.3, 1.1, 0]} scale={0.75} color="#a78bfa" speed={0.5} />
+      <WireIco position={[2.3, -1, -0.3]} scale={0.65} color="#c084fc" speed={0.7} />
+      <WireIco position={[1.9, 1.5, -1.2]} scale={0.38} color="#ec4899" speed={0.9} />
+      <ContactShadows position={[0, -2, 0]} opacity={0.6} scale={12} blur={3} far={5} color="#818cf8" />
       <Rig />
     </Canvas>
   );

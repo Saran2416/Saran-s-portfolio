@@ -29,14 +29,14 @@ const Grid = styled.div`
 
 const Card = styled.div`
   border-radius: 24px;
-  padding: 2.6rem;
+  padding: 2.8rem;
   height: 100%;
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03));
-  border: 1px solid rgba(255,255,255,0.14);
-  backdrop-filter: blur(24px);
-  box-shadow: 0 30px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.22);
+  background: linear-gradient(145deg, rgba(129, 140, 248, 0.14) 0%, rgba(168, 85, 247, 0.1) 50%, rgba(236, 72, 153, 0.08) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: 0 40px 90px rgba(5, 5, 16, 0.75), inset 0 1px 0 rgba(255,255,255,0.22), 0 0 0 1px rgba(129, 140, 248, 0.16);
   position: relative;
   overflow: hidden;
   &::before {
@@ -45,7 +45,7 @@ const Card = styled.div`
     inset: -1px;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(135deg, rgba(56,189,248,0.45), transparent 30%, transparent 70%, rgba(148,163,184,0.4));
+    background: linear-gradient(135deg, rgba(129, 140, 248, 0.6), transparent 30%, transparent 70%, rgba(236, 72, 153, 0.5));
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
@@ -54,11 +54,12 @@ const Card = styled.div`
 `;
 
 const Desc = styled.p`
-  font-size: 1.06rem;
-  line-height: 1.7;
-  color: rgba(255,255,255,0.72);
-  transform: translateZ(28px);
-  b, span { color: #67e8f9; }
+  font-size: 1.08rem;
+  line-height: 1.8;
+  color: rgba(226, 232, 240, 0.78);
+  transform: translateZ(32px);
+  b { color: #a5b4fc; font-weight: 600; }
+  span { color: #c7d2fe; }
 `;
 
 const Stats = styled.div`
@@ -72,75 +73,76 @@ const Stats = styled.div`
 
 const Stat = styled(motion.div)`
   text-align: center;
-  padding: 1.1rem 0.6rem;
+  padding: 1.2rem 0.6rem;
   border-radius: 16px;
-  background: rgba(0,212,255,0.07);
-  border: 1px solid rgba(0,212,255,0.2);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 12px 30px rgba(0,0,0,0.3);
-  transform: translateZ(30px);
-  b { display: block; font-size: 1.7rem; color: #fff; text-shadow: 0 0 18px rgba(0,212,255,0.7); }
-  span { font-size: 0.82rem; color: rgba(255,255,255,0.62); letter-spacing: 0.06em; }
+  background: linear-gradient(145deg, rgba(129, 140, 248, 0.18) 0%, rgba(168, 85, 247, 0.14) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 16px 40px rgba(5, 5, 16, 0.6), 0 0 40px rgba(99, 102, 241, 0.2);
+  transform: translateZ(35px);
+  b { display: block; font-size: 1.9rem; color: #f8fafc; text-shadow: 0 0 24px rgba(129, 140, 248, 0.8), 0 0 40px rgba(168, 85, 247, 0.5); }
+  span { font-size: 0.8rem; color: rgba(226, 232, 240, 0.7); letter-spacing: 0.08em; }
 `;
 
 const Visual = styled.div`
   border-radius: 24px;
-  padding: 1rem;
+  padding: 1.2rem;
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
-  border: 1px solid rgba(255,255,255,0.12);
-  backdrop-filter: blur(24px);
-  box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  background: linear-gradient(145deg, rgba(129, 140, 248, 0.14) 0%, rgba(168, 85, 247, 0.1) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: 0 40px 90px rgba(5, 5, 16, 0.75), inset 0 1px 0 rgba(255,255,255,0.2);
   position: relative;
   overflow: hidden;
-  min-height: 480px;
+  min-height: 500px;
   display: flex;
   align-items: center;
   justify-content: center;
 `;
 
 const Frame = styled(motion.div)`
-  width: min(320px, 80%);
-  height: 430px;
-  border-radius: 20px;
+  width: min(340px, 82%);
+  height: 460px;
+  border-radius: 22px;
   overflow: hidden;
   position: relative;
-  transform: translateZ(60px) rotateY(-7deg) rotateX(4deg);
-  border: 1px solid rgba(255,255,255,0.25);
-  box-shadow: 0 30px 70px rgba(0,0,0,0.6), 0 0 50px rgba(0,212,255,0.25);
+  transform: translateZ(70px) rotateY(-8deg) rotateX(5deg);
+  border: 1px solid rgba(129, 140, 248, 0.45);
+  box-shadow: 0 40px 90px rgba(5, 5, 16, 0.8), 0 0 70px rgba(129, 140, 248, 0.35), inset 0 1px 0 rgba(255,255,255,0.25);
 `;
 
 const FloatTag = styled(motion.div)<{ $t: string; $l: string }>`
   position: absolute;
   top: ${(p) => p.$t};
   left: ${(p) => p.$l};
-  padding: 0.6rem 1rem;
+  padding: 0.65rem 1.1rem;
   border-radius: 12px;
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 700;
-  background: rgba(8,14,26,0.8);
-  border: 1px solid rgba(0,212,255,0.3);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 12px 30px rgba(0,0,0,0.5);
-  transform: translateZ(90px);
+  background: linear-gradient(145deg, rgba(99, 102, 241, 0.22) 0%, rgba(168, 85, 247, 0.18) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.5);
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: 0 16px 40px rgba(5, 5, 16, 0.7), inset 0 1px 0 rgba(255,255,255,0.22);
+  transform: translateZ(100px);
   z-index: 3;
   white-space: nowrap;
+  color: #e0e7ff;
 `;
 
 const About = () => (
   <Wrap id="about">
-    <SectionHeading eyebrow="01 • Who I am" title="About, in 3D depth" sub="Full-stack developer crafting dimensional, human-centered web experiences." />
+      <SectionHeading eyebrow="01 • Who I am" title="About Me" sub="Full-stack developer building elegant, high-performance digital experiences." />
     <Grid>
       <TiltCard max={9}>
         <Card>
           <Desc>
-            Hello! I&apos;m <span>Saran</span> — a <b>Full-Stack Developer</b> with 2+ years building
-            performant apps with <span>React</span>, <span>Next.js</span>, <span>Node.js</span> and <span>TypeScript</span>.
-            I love turning flat ideas into spatial, tactile interfaces with real depth and motion.
+            Hello! I&apos;m <span>Saran</span> — a <b>Full-Stack Developer</b> with 2+ years of experience building
+            scalable, performant applications using <span>React</span>, <span>Next.js</span>, <span>Node.js</span> and <span>TypeScript</span>.
+            I transform ideas into polished, intuitive digital products.
           </Desc>
           <Desc style={{ marginTop: '1rem' }}>
-            From e-commerce to realtime collab tools — I obsess over clean architecture, buttery interactions,
-            and 3D storytelling that makes products unforgettable.
+            From e-commerce platforms to real-time collaboration tools, I focus on clean architecture, seamless user experiences,
+            and thoughtful design that drives results.
           </Desc>
           <Stats>
             {[{ n: '50+', l: 'PROJECTS' }, { n: '2+ yrs', l: 'EXPERIENCE' }, { n: '10+', l: 'STACK' }].map((s) => (

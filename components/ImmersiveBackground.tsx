@@ -21,10 +21,10 @@ const Fixed = styled.div`
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(1200px 800px at 15% 10%, rgba(56,189,248,0.1), transparent 60%),
-    radial-gradient(1000px 700px at 85% 20%, rgba(148,163,184,0.08), transparent 60%),
-    radial-gradient(900px 900px at 50% 90%, rgba(45,212,191,0.06), transparent 60%),
-    linear-gradient(180deg, #0a0e13 0%, #0d141c 50%, #0a0e13 100%);
+    radial-gradient(1400px 900px at 15% 10%, rgba(99, 102, 241, 0.18), transparent 65%),
+    radial-gradient(1200px 800px at 85% 15%, rgba(168, 85, 247, 0.16), transparent 65%),
+    radial-gradient(1000px 1000px at 50% 90%, rgba(236, 72, 153, 0.12), transparent 70%),
+    linear-gradient(180deg, #050510 0%, #0a0a1a 50%, #050510 100%);
 `;
 
 const Canvas = styled.canvas`
@@ -57,18 +57,18 @@ const GridFloor = styled.div`
   bottom: -12%;
   height: 46%;
   background-image:
-    linear-gradient(rgba(0,212,255,0.22) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,212,255,0.22) 1px, transparent 1px);
+    linear-gradient(rgba(129, 140, 248, 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(129, 140, 248, 0.28) 1px, transparent 1px);
   background-size: 56px 56px;
   transform: perspective(700px) rotateX(62deg) translateZ(0);
   transform-origin: center top;
-  mask-image: linear-gradient(to top, rgba(0,0,0,0.9) 30%, transparent 95%);
-  opacity: 0.35;
+  mask-image: linear-gradient(to top, rgba(0,0,0,0.92) 30%, transparent 95%);
+  opacity: 0.4;
   &::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: radial-gradient(60% 60% at 50% 0%, rgba(0,212,255,0.35), transparent 70%);
+    background: radial-gradient(60% 60% at 50% 0%, rgba(168, 85, 247, 0.38), transparent 72%);
   }
 `;
 
@@ -78,9 +78,9 @@ const Ring = styled.div<{ $size: string; $top: string; $left: string; $dur: stri
   left: ${(p) => p.$left};
   width: ${(p) => p.$size};
   height: ${(p) => p.$size};
-  border: 1px solid rgba(0,212,255,0.25);
+  border: 1px solid rgba(129, 140, 248, 0.35);
   border-radius: 50%;
-  box-shadow: 0 0 40px rgba(0,212,255,0.15), inset 0 0 40px rgba(0,212,255,0.08);
+  box-shadow: 0 0 50px rgba(129, 140, 248, 0.22), inset 0 0 50px rgba(168, 85, 247, 0.12);
   animation: ${spinSlow} ${(p) => p.$dur} linear infinite;
   &::before {
     content: '';
@@ -90,8 +90,8 @@ const Ring = styled.div<{ $size: string; $top: string; $left: string; $dur: stri
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #00d4ff;
-    box-shadow: 0 0 16px #00d4ff;
+    background: #a5b4fc;
+    box-shadow: 0 0 18px #a855f7, 0 0 30px rgba(129, 140, 248, 0.8);
   }
 `;
 
@@ -182,11 +182,11 @@ const ImmersiveBackground = () => {
   return (
     <Fixed aria-hidden>
       <Canvas ref={canvasRef} />
-      <Orb $c1="rgba(0,212,255,0.9)" $c2="rgba(0,212,255,0)" $size="520px" $top="-120px" $left="-120px" $delay="0s" />
-      <Orb $c1="rgba(148,163,184,0.55)" $c2="rgba(148,163,184,0)" $size="460px" $top="8%" $left="78%" $delay="-6s" />
-      <Orb $c1="rgba(0,255,204,0.7)" $c2="rgba(0,255,204,0)" $size="420px" $top="72%" $left="12%" $delay="-12s" />
-      <Ring $size="520px" $top="6%" $left="62%" $dur="46s" />
-      <Ring $size="340px" $top="58%" $left="6%" $dur="34s" />
+      <Orb $c1="rgba(129, 140, 248, 0.95)" $c2="rgba(129, 140, 248, 0)" $size="580px" $top="-140px" $left="-140px" $delay="0s" />
+      <Orb $c1="rgba(168, 85, 247, 0.75)" $c2="rgba(168, 85, 247, 0)" $size="520px" $top="6%" $left="76%" $delay="-6s" />
+      <Orb $c1="rgba(236, 72, 153, 0.65)" $c2="rgba(236, 72, 153, 0)" $size="460px" $top="68%" $left="10%" $delay="-12s" />
+      <Ring $size="580px" $top="4%" $left="64%" $dur="52s" />
+      <Ring $size="380px" $top="56%" $left="4%" $dur="38s" />
       <GridFloor />
     </Fixed>
   );

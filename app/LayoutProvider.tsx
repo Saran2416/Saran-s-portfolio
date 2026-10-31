@@ -16,13 +16,13 @@ const GlobalStyle = createGlobalStyle`
   body {
     margin: 0;
     padding: 0;
-    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: #0a0e13;
-    color: #f1f5f9;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    background: #050510;
+    color: #f8fafc;
     overflow-x: hidden;
     min-height: 100vh;
     cursor: none;
-    perspective: 1400px;
+    perspective: 1600px;
   }
   @media (pointer: coarse) {
     body { cursor: auto; }
@@ -32,7 +32,7 @@ const GlobalStyle = createGlobalStyle`
   select { cursor: auto; }
   input[type='submit'], input[type='button'], button { cursor: pointer; }
   a { text-decoration: none; color: inherit; }
-  ::selection { background: rgba(56,189,248,0.3); }
+  ::selection { background: rgba(129, 140, 248, 0.4); color: #f8fafc; }
 
   main {
     position: relative;
@@ -48,17 +48,21 @@ const GlobalStyle = createGlobalStyle`
   /* 3D utility */
   .preserve-3d { transform-style: preserve-3d; }
   .glass-3d {
-    background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03));
-    border: 1px solid rgba(255,255,255,0.14);
-    backdrop-filter: blur(22px);
-    box-shadow: 0 24px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.14), 0 0 0 1px rgba(56,189,248,0.06);
+    background: linear-gradient(145deg, rgba(129, 140, 248, 0.12) 0%, rgba(168, 85, 247, 0.08) 100%);
+    border: 1px solid rgba(129, 140, 248, 0.3);
+    backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: 0 30px 70px rgba(5, 5, 16, 0.7), inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 1px rgba(129, 140, 248, 0.12);
   }
 
-  ::-webkit-scrollbar { width: 9px; }
-  ::-webkit-scrollbar-track { background: #0a0e13; }
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: #050510; }
   ::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, #38bdf8, #475569);
+    background: linear-gradient(180deg, #6366f1, #a855f7);
     border-radius: 6px;
+    border: 2px solid #050510;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #818cf8, #c084fc);
   }
 `;
 
