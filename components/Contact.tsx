@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
 import { color, font, motion as m } from '../app/tokens';
+import { site } from '../lib/site';
 import { Container, MonoLabel, SectionHeader } from './primitives';
 import Reveal from './Reveal';
 
@@ -189,9 +190,9 @@ const Contact = () => {
           <Reveal>
             <Channels>
               {[
-                ['Email', 'sarithasaran875@gmail.com', 'mailto:sarithasaran875@gmail.com'],
-                ['Phone', '+91 91506 89857', 'tel:+919150689857'],
-                ['Based in', 'Coimbatore, Tamil Nadu', null],
+                ['Email', site.email, `mailto:${site.email}`],
+                ['Phone', site.phoneDisplay, site.phoneHref],
+                ['Based in', site.location, null],
                 ['Status', 'Open to freelance & full-time', null],
               ].map(([label, value, href]) =>
                 href ? (
@@ -214,7 +215,7 @@ const Contact = () => {
           </Reveal>
 
           <Reveal delay={0.08}>
-            <Form onSubmit={submit} noValidate={false}>
+            <Form onSubmit={submit}>
               <Row>
                 <Field>
                   <Label htmlFor="name">Name</Label>

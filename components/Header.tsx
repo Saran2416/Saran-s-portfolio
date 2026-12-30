@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { AnimatePresence, motion } from 'framer-motion';
 import { color, font, motion as m } from '../app/tokens';
+import { NAV_LINKS } from '../lib/site';
 import { Container } from './primitives';
 
 const Bar = styled(motion.header)<{ $solid: boolean }>`
@@ -150,14 +151,6 @@ const PanelLink = styled.a`
   }
 `;
 
-const LINKS: Array<[string, string]> = [
-  ['About', 'about'],
-  ['Work', 'work'],
-  ['Stack', 'stack'],
-  ['Journey', 'journey'],
-  ['Contact', 'contact'],
-];
-
 const Header = () => {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
@@ -169,7 +162,7 @@ const Header = () => {
 
       // Whichever section owns the upper third of the viewport is "current".
       let current = '';
-      for (const [, id] of LINKS) {
+      for (const [, id] of NAV_LINKS) {
         const el = document.getElementById(id);
         if (!el) continue;
         if (el.getBoundingClientRect().top <= window.innerHeight * 0.34) current = id;
@@ -197,7 +190,7 @@ const Header = () => {
             </Wordmark>
 
             <Nav>
-              {LINKS.map(([label, id]) => (
+              {NAV_LINKS.map(([label, id]) => (
                 <NavLink key={id} href={`#${id}`} $active={active === id} onClick={(e) => { e.preventDefault(); go(id); }}>
                   {label}
                 </NavLink>
@@ -219,7 +212,7 @@ const Header = () => {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
           >
-            {LINKS.map(([label, id]) => (
+            {NAV_LINKS.map(([label, id]) => (
               <PanelLink key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); go(id); }}>
                 {label}
               </PanelLink>

@@ -12,13 +12,6 @@ export const Container = styled.div`
   padding-inline: clamp(1.25rem, 4vw, 3.5rem);
 `;
 
-export const Rule = styled.hr`
-  border: 0;
-  height: 1px;
-  background: ${color.line};
-  margin: 0;
-`;
-
 export const MonoLabel = styled.span`
   font-family: ${font.mono};
   font-size: 0.6875rem;

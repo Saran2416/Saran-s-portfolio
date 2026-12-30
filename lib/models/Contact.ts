@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { EMAIL_REGEX } from '../validation';
 
 const contactSchema = new mongoose.Schema(
   {
@@ -12,10 +13,7 @@ const contactSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Please provide an email'],
       lowercase: true,
-      match: [
-        /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
-        'Please provide a valid email',
-      ],
+      match: [EMAIL_REGEX, 'Please provide a valid email'],
     },
     message: {
       type: String,

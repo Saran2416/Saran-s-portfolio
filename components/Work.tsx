@@ -4,6 +4,7 @@ import React, { useRef } from 'react';
 import styled from 'styled-components';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { color, font, motion as m } from '../app/tokens';
+import { site } from '../lib/site';
 import { Container, MonoLabel, SectionHeader, Tag } from './primitives';
 import Reveal from './Reveal';
 
@@ -264,11 +265,11 @@ const Work = () => (
                 ))}
               </Tags>
               <Links>
-                <Link href="https://github.com/Saran2416" target="_blank" rel="noreferrer">
+                <Link href={site.github} target="_blank" rel="noreferrer">
                   Source <i>↗</i>
                 </Link>
                 <Link
-                  href={`mailto:sarithasaran875@gmail.com?subject=${encodeURIComponent(`About ${p.title}`)}`}
+                  href={`mailto:${site.email}?subject=${encodeURIComponent(`About ${p.title}`)}`}
                 >
                   Walkthrough <i>→</i>
                 </Link>

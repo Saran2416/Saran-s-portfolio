@@ -5,7 +5,8 @@ import dynamic from 'next/dynamic';
 import styled from 'styled-components';
 import { motion, useReducedMotion } from 'framer-motion';
 import { color, font, motion as m } from '../app/tokens';
-import { Container, MonoLabel, Rule } from './primitives';
+import { site } from '../lib/site';
+import { Container, MonoLabel } from './primitives';
 
 const HeroScene = dynamic(() => import('./three/HeroScene'), { ssr: false });
 
@@ -248,10 +249,10 @@ const Hero = () => {
                 Selected work
               </Primary>
               <Secondary
-                href="mailto:sarithasaran875@gmail.com"
+                href={`mailto:${site.email}`}
                 whileHover={reduced ? undefined : { x: 2 }}
               >
-                sarithasaran875@gmail.com <i>→</i>
+                {site.email} <i>→</i>
               </Secondary>
             </Actions>
           </Copy>
@@ -267,7 +268,7 @@ const Hero = () => {
           <MetaRow>
             <MetaCell>
               <MonoLabel>Based in</MonoLabel>
-              <MetaValue>Coimbatore, Tamil Nadu</MetaValue>
+              <MetaValue>{site.location}</MetaValue>
             </MetaCell>
             <MetaCell>
               <MonoLabel>Local time</MonoLabel>

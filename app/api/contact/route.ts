@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import connectDB from '../../../lib/mongodb';
 import Contact from '../../../lib/models/Contact';
+import { EMAIL_REGEX } from '../../../lib/validation';
 
 const fallbackContacts: Array<{ name: string; email: string; message: string; createdAt: string }> = [];
 
@@ -73,9 +74,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Email validation regex
-  const emailRegex = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-  if (!emailRegex.test(email.toLowerCase())) {
+  if (!EMAIL_REGEX.test(email.toLowerCase())) {
     return NextResponse.json(
       { error: 'Please provide a valid email' },
       { status: 400 }

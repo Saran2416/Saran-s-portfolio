@@ -3,6 +3,7 @@
 import React from 'react';
 import styled from 'styled-components';
 import { color, font, motion as m } from '../app/tokens';
+import { NAV_LINKS, site } from '../lib/site';
 import { Container, MonoLabel } from './primitives';
 
 const Wrap = styled.footer`
@@ -83,7 +84,7 @@ const Bottom = styled.div`
   border-top: 1px solid ${color.lineSoft};
 `;
 
-const Top_link = styled.a`
+const BackToTop = styled.a`
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -106,18 +107,10 @@ const Top_link = styled.a`
   }
 `;
 
-const navigate: Array<[string, string]> = [
-  ['About', 'about'],
-  ['Work', 'work'],
-  ['Stack', 'stack'],
-  ['Journey', 'journey'],
-  ['Contact', 'contact'],
-];
-
 const elsewhere: Array<[string, string]> = [
-  ['Email', 'mailto:sarithasaran875@gmail.com'],
-  ['Phone', 'tel:+919150689857'],
-  ['GitHub', 'https://github.com/Saran2416'],
+  ['Email', `mailto:${site.email}`],
+  ['Phone', site.phoneHref],
+  ['GitHub', site.github],
 ];
 
 const Footer = () => {
@@ -138,7 +131,7 @@ const Footer = () => {
 
           <Col>
             <h3>Navigate</h3>
-            {navigate.map(([label, id]) => (
+            {NAV_LINKS.map(([label, id]) => (
               <a
                 key={id}
                 href={`#${id}`}
@@ -168,7 +161,7 @@ const Footer = () => {
 
         <Bottom>
           <MonoLabel>© {new Date().getFullYear()} S. Saran</MonoLabel>
-          <Top_link
+          <BackToTop
             href="#top"
             onClick={(e) => {
               e.preventDefault();
@@ -176,7 +169,7 @@ const Footer = () => {
             }}
           >
             Back to top <i>↑</i>
-          </Top_link>
+          </BackToTop>
         </Bottom>
       </Container>
     </Wrap>
