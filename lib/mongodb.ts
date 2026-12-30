@@ -1,34 +1,37 @@
 import mongoose from 'mongoose';
 
+type MongooseCache = {
+  conn: typeof mongoose | null;
+  promise: Promise<typeof mongoose> | null;
+};
+
 declare global {
-  var mongoose: any;
-}
-
-const MONGODB_URI = process.env.MONGODB_URI;
-
-if (!MONGODB_URI) {
-  throw new Error('Please define the MONGODB_URI environment variable inside .env.local');
-}
-
-let cached = global.mongoose;
-
-if (!cached) {
-  cached = global.mongoose = { conn: null, promise: null };
+  // The connection is cached on the global object so that Next.js dev
+  // hot-reloads (which re-evaluate modules) reuse one connection instead of
+  // opening a new one per reload.
+  var mongoose: MongooseCache | undefined;
 }
 
 async function connectDB() {
+  // Read the env var at call time, not at module load: throwing here would
+  // make every import of this module fail, which would break the contact
+  // API's documented "no MongoDB configured" fallback paths.
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error('Please define the MONGODB_URI environment variable inside .env.local');
+  }
+
+  let cached = global.mongoose;
+  if (!cached) {
+    cached = global.mongoose = { conn: null, promise: null };
+  }
+
   if (cached.conn) {
     return cached.conn;
   }
 
   if (!cached.promise) {
-    const opts = {
-      bufferCommands: false,
-    };
-
-    cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongoose: any) => {
-      return mongoose;
-    });
+    cached.promise = mongoose.connect(uri, { bufferCommands: false });
   }
 
   try {
