@@ -1,1 +1,20 @@
-node_modules
+# dependencies
+node_modules/
+
+# next.js build output
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# env files — never commit real credentials
+.env
+.env.*
+!.env.example
+
+# tests
+coverage/
+
+# misc
+.DS_Store
+npm-debug.log*
