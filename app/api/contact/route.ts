@@ -132,11 +132,21 @@ export async function POST(request: NextRequest) {
     createdAt: new Date().toISOString(),
   };
 
+  // A failing notification email must not fail the submission, and must not
+  // cause it to be stored twice: log and move on.
+  const notifySafely = async () => {
+    try {
+      await sendNotificationEmail(contactPayload);
+    } catch (emailError) {
+      console.error('Contact notification email failed:', emailError);
+    }
+  };
+
   if (!process.env.MONGODB_URI) {
     // Fallback storage when MongoDB isn't configured
     fallbackContacts.unshift(contactPayload);
 
-    await sendNotificationEmail(contactPayload);
+    await notifySafely();
 
     return NextResponse.json(
       {
@@ -155,7 +165,7 @@ export async function POST(request: NextRequest) {
     const contact = await Contact.create(contactPayload);
 
     // Send notification email (if configured)
-    await sendNotificationEmail(contactPayload);
+    await notifySafely();
 
     return NextResponse.json(
       {
@@ -171,7 +181,7 @@ export async function POST(request: NextRequest) {
     fallbackContacts.unshift(contactPayload);
 
     // Send notification email even if Mongo fails
-    await sendNotificationEmail(contactPayload);
+    await notifySafely();
 
     return NextResponse.json(
       {

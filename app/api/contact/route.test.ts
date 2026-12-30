@@ -294,6 +294,51 @@ describe('POST /api/contact — email notification', () => {
     expect(mocks.sendMail.mock.calls[0][0].from).toBe('sender@example.com');
   });
 
+  it('still returns 201 when the notification email fails after a successful save', async () => {
+    for (const [key, value] of Object.entries(EMAIL_ENV)) vi.stubEnv(key, value);
+    mocks.sendMail.mockRejectedValue(new Error('smtp down'));
+
+    const { POST } = await loadRoute();
+    const res = await POST(postRequest(VALID_CONTACT));
+
+    // The save succeeded, so the response must say so — and the email must be
+    // attempted exactly once (no retry loop, no misleading "stored locally").
+    expect(res.status).toBe(201);
+    expect(mocks.sendMail).toHaveBeenCalledOnce();
+    expect(console.error).toHaveBeenCalled();
+  });
+
+  it('does not duplicate the submission into the fallback buffer when only the email fails', async () => {
+    for (const [key, value] of Object.entries(EMAIL_ENV)) vi.stubEnv(key, value);
+    mocks.sendMail.mockRejectedValue(new Error('smtp down'));
+
+    const { POST, GET } = await loadRoute();
+    const postRes = await POST(postRequest(VALID_CONTACT));
+    expect(postRes.status).toBe(201);
+
+    // A later read that fails must show an empty buffer: the message was
+    // saved to the database, not re-buffered.
+    mocks.find.mockImplementation(() => ({
+      sort: vi.fn().mockRejectedValue(new Error('mongo down')),
+    }));
+    const res = await GET();
+    const body = await res.json();
+    expect(body.data).toHaveLength(0);
+  });
+
+  it('returns the in-memory fallback when the email also fails and Mongo is not configured', async () => {
+    vi.stubEnv('MONGODB_URI', undefined);
+    for (const [key, value] of Object.entries(EMAIL_ENV)) vi.stubEnv(key, value);
+    mocks.sendMail.mockRejectedValue(new Error('smtp down'));
+
+    const { POST } = await loadRoute();
+    const res = await POST(postRequest(VALID_CONTACT));
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.warning).toBe('MongoDB is not configured; messages are stored in-memory.');
+  });
+
   it('skips the email when configuration is incomplete', async () => {
     // EMAIL_PASS deliberately missing.
     const { EMAIL_HOST, EMAIL_PORT, EMAIL_USER, EMAIL_TO } = EMAIL_ENV;
