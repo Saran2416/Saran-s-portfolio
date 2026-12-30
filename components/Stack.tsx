@@ -2,12 +2,12 @@
 
 import React from 'react';
 import styled from 'styled-components';
-import { color, font, motion as m } from '../app/tokens';
+import { color, font, motion as m, space } from '../app/tokens';
 import { Container, MonoLabel, SectionHeader } from './primitives';
 import Reveal from './Reveal';
 
 const Wrap = styled.section`
-  padding-block: clamp(6rem, 12vw, 11rem);
+  padding-block: ${space.section};
 `;
 
 const Grid = styled.div`

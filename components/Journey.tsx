@@ -3,12 +3,12 @@
 import React from 'react';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
-import { color, font } from '../app/tokens';
+import { color, ease, font, space } from '../app/tokens';
 import { Container, MonoLabel, SectionHeader } from './primitives';
 import Reveal from './Reveal';
 
 const Wrap = styled.section`
-  padding-block: clamp(6rem, 12vw, 11rem);
+  padding-block: ${space.section};
 `;
 
 const Track = styled.ol`
@@ -180,7 +180,7 @@ const Journey = () => (
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-70px' }}
-            transition={{ duration: 0.75, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.75, delay: i * 0.05, ease }}
           >
             <Year>{entry.year}</Year>
             <Rail>

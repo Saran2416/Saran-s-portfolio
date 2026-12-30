@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { AnimatePresence, motion } from 'framer-motion';
-import { color, font, motion as m } from '../app/tokens';
+import { color, ease, font, motion as m } from '../app/tokens';
 import { NAV_LINKS } from '../lib/site';
 import { Container } from './primitives';
 
@@ -182,7 +182,7 @@ const Header = () => {
 
   return (
     <>
-      <Bar $solid={solid} initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}>
+      <Bar $solid={solid} initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.7, ease, delay: 0.1 }}>
         <Container>
           <Row>
             <Wordmark href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
@@ -210,7 +210,7 @@ const Header = () => {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.28, ease }}
           >
             {NAV_LINKS.map(([label, id]) => (
               <PanelLink key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); go(id); }}>

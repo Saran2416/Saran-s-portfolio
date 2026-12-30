@@ -4,12 +4,12 @@ import React from 'react';
 import Image from 'next/image';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
-import { color, font, motion as m } from '../app/tokens';
+import { color, ease, font, motion as m, space } from '../app/tokens';
 import { Container, MonoLabel, SectionHeader } from './primitives';
 import Reveal from './Reveal';
 
 const Wrap = styled.section`
-  padding-block: clamp(6rem, 12vw, 11rem);
+  padding-block: ${space.section};
 `;
 
 const Grid = styled.div`
@@ -136,7 +136,7 @@ const About = () => (
               initial={{ opacity: 0, scale: 0.985 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.9, ease }}
             >
               <Image src="/profile.jpg" alt="Portrait of S. Saran" fill sizes="(max-width: 900px) 90vw, 380px" style={{ objectFit: 'cover' }} />
             </Frame>

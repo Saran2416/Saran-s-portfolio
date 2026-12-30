@@ -3,13 +3,13 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
-import { color, font, motion as m } from '../app/tokens';
+import { color, font, motion as m, space } from '../app/tokens';
 import { site } from '../lib/site';
 import { Container, MonoLabel, SectionHeader } from './primitives';
 import Reveal from './Reveal';
 
 const Wrap = styled.section`
-  padding-block: clamp(6rem, 12vw, 11rem);
+  padding-block: ${space.section};
 `;
 
 const Grid = styled.div`

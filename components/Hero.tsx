@@ -4,7 +4,7 @@ import React from 'react';
 import dynamic from 'next/dynamic';
 import styled from 'styled-components';
 import { motion, useReducedMotion } from 'framer-motion';
-import { color, font, motion as m } from '../app/tokens';
+import { color, ease, font, motion as m } from '../app/tokens';
 import { site } from '../lib/site';
 import { Container, MonoLabel } from './primitives';
 
@@ -213,7 +213,7 @@ const StatusDot = styled.i`
 const enter = (delay: number, reduced: boolean) => ({
   initial: reduced ? false : { opacity: 0, y: 18 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.9, delay, ease: [0.16, 1, 0.3, 1] as const },
+  transition: { duration: 0.9, delay, ease },
 });
 
 const Hero = () => {

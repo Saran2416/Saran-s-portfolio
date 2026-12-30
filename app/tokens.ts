@@ -63,9 +63,3 @@ export const motion = {
   slow: '0.8s',
   ease: 'cubic-bezier(0.16, 1, 0.3, 1)',
 } as const;
-
-export const breakpoints = {
-  sm: '560px',
-  md: '860px',
-  lg: '1100px',
-} as const;

@@ -2,14 +2,14 @@
 
 import React from 'react';
 import styled from 'styled-components';
-import { color, font } from '../app/tokens';
+import { color, font, space } from '../app/tokens';
 import Reveal from './Reveal';
 
 export const Container = styled.div`
   width: 100%;
-  max-width: 1240px;
+  max-width: ${space.max};
   margin: 0 auto;
-  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  padding-inline: ${space.gutter};
 `;
 
 export const MonoLabel = styled.span`

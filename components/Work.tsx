@@ -3,13 +3,13 @@
 import React, { useRef } from 'react';
 import styled from 'styled-components';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
-import { color, font, motion as m } from '../app/tokens';
+import { color, ease, font, motion as m, space } from '../app/tokens';
 import { site } from '../lib/site';
 import { Container, MonoLabel, SectionHeader, Tag } from './primitives';
 import Reveal from './Reveal';
 
 const Wrap = styled.section`
-  padding-block: clamp(6rem, 12vw, 11rem);
+  padding-block: ${space.section};
 `;
 
 const List = styled.div`
@@ -239,6 +239,43 @@ const projects = [
   },
 ];
 
+// Pointer-driven parallax on the specimen plate. Layers sit at different
+// translateZ depths, so the tilt reads as real parallax rather than a flat
+// image being skewed.
+const TiltPlate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const rx = useMotionValue(0);
+  const ry = useMotionValue(0);
+  const srx = useSpring(rx, { stiffness: 140, damping: 20 });
+  const sry = useSpring(ry, { stiffness: 140, damping: 20 });
+
+  const onMove = (e: React.PointerEvent) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    ry.set(((e.clientX - r.left) / r.width - 0.5) * 9);
+    rx.set((0.5 - (e.clientY - r.top) / r.height) * 9);
+  };
+
+  const reset = () => {
+    rx.set(0);
+    ry.set(0);
+  };
+
+  return (
+    <div
+      ref={ref}
+      onPointerMove={onMove}
+      onPointerLeave={reset}
+      style={{ perspective: 900 }}
+    >
+      <motion.div style={{ rotateX: srx, rotateY: sry, transformStyle: 'preserve-3d' }}>
+        {children}
+      </motion.div>
+    </div>
+  );
+};
+
 const Work = () => (
   <Wrap id="work">
     <Container>
@@ -282,7 +319,7 @@ const Work = () => (
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-80px' }}
-                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.8, ease }}
                 >
                   <Specimen kind={p.kind} />
                   <PlateTag>{p.figure}</PlateTag>
@@ -295,42 +332,5 @@ const Work = () => (
     </Container>
   </Wrap>
 );
-
-// Pointer-driven parallax on the specimen plate. Layers sit at different
-// translateZ depths, so the tilt reads as real parallax rather than a flat
-// image being skewed.
-const TiltPlate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const srx = useSpring(rx, { stiffness: 140, damping: 20 });
-  const sry = useSpring(ry, { stiffness: 140, damping: 20 });
-
-  const onMove = (e: React.PointerEvent) => {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    ry.set(((e.clientX - r.left) / r.width - 0.5) * 9);
-    rx.set((0.5 - (e.clientY - r.top) / r.height) * 9);
-  };
-
-  const reset = () => {
-    rx.set(0);
-    ry.set(0);
-  };
-
-  return (
-    <div
-      ref={ref}
-      onPointerMove={onMove}
-      onPointerLeave={reset}
-      style={{ perspective: 900 }}
-    >
-      <motion.div style={{ rotateX: srx, rotateY: sry, transformStyle: 'preserve-3d' }}>
-        {children}
-      </motion.div>
-    </div>
-  );
-};
 
 export default Work;
