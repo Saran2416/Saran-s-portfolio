@@ -339,6 +339,48 @@ describe('POST /api/contact — email notification', () => {
     expect(body.warning).toBe('MongoDB is not configured; messages are stored in-memory.');
   });
 
+  it('escapes HTML special characters from user input in the email body', async () => {
+    for (const [key, value] of Object.entries(EMAIL_ENV)) vi.stubEnv(key, value);
+
+    const { POST } = await loadRoute();
+    const res = await POST(
+      postRequest({
+        name: '<b>Saran</b>',
+        email: 'ada@example.com',
+        message: 'Hello, <script>alert("xss")</script> & "quotes" \'single\'',
+      })
+    );
+
+    expect(res.status).toBe(201);
+    const mail = mocks.sendMail.mock.calls[0][0];
+    expect(mail.html).not.toContain('<script>');
+    expect(mail.html).not.toContain('<b>Saran</b>');
+    expect(mail.html).toContain('&lt;script&gt;');
+    expect(mail.html).toContain('&lt;b&gt;Saran&lt;/b&gt;');
+    expect(mail.html).toContain('&amp;');
+    expect(mail.html).toContain('&quot;');
+  });
+
+  it('cannot be broken out of the mailto href via a quoted local part', async () => {
+    for (const [key, value] of Object.entries(EMAIL_ENV)) vi.stubEnv(key, value);
+
+    const { POST } = await loadRoute();
+    // The validation regex permits quoted local parts, so the email can
+    // contain characters that would end an HTML attribute.
+    const res = await POST(
+      postRequest({
+        ...VALID_CONTACT,
+        email: '"<img src=x onerror=alert(1)>"@example.com',
+      })
+    );
+
+    expect(res.status).toBe(201);
+    const mail = mocks.sendMail.mock.calls[0][0];
+    expect(mail.html).not.toContain('<img');
+    expect(mail.html).toContain('&lt;img');
+    expect(mail.html).toContain('&quot;');
+  });
+
   it('skips the email when configuration is incomplete', async () => {
     // EMAIL_PASS deliberately missing.
     const { EMAIL_HOST, EMAIL_PORT, EMAIL_USER, EMAIL_TO } = EMAIL_ENV;

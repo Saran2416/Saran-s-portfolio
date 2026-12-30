@@ -6,6 +6,15 @@ import { EMAIL_REGEX } from '../../../lib/validation';
 
 const fallbackContacts: Array<{ name: string; email: string; message: string; createdAt: string }> = [];
 
+/** Escape user input before interpolating it into the notification email's HTML. */
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 const sendNotificationEmail = async (payload: { name: string; email: string; message: string; createdAt: string }) => {
   const {
     EMAIL_HOST,
@@ -36,12 +45,12 @@ const sendNotificationEmail = async (payload: { name: string; email: string; mes
     to: EMAIL_TO,
     subject: `New message from ${payload.name} via portfolio contact form`,
     html: `
-      <p><strong>Name:</strong> ${payload.name}</p>
-      <p><strong>Email:</strong> <a href="mailto:${payload.email}">${payload.email}</a></p>
-      <p><strong>Submitted:</strong> ${payload.createdAt}</p>
+      <p><strong>Name:</strong> ${escapeHtml(payload.name)}</p>
+      <p><strong>Email:</strong> <a href="mailto:${escapeHtml(payload.email)}">${escapeHtml(payload.email)}</a></p>
+      <p><strong>Submitted:</strong> ${escapeHtml(payload.createdAt)}</p>
       <hr />
       <p><strong>Message:</strong></p>
-      <p style="white-space: pre-wrap">${payload.message}</p>
+      <p style="white-space: pre-wrap">${escapeHtml(payload.message)}</p>
     `,
   };
 
