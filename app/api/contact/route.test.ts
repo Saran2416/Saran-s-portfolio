@@ -35,10 +35,6 @@ function postRequest(body: unknown): NextRequest {
   });
 }
 
-function getRequest(): NextRequest {
-  return new NextRequest('http://localhost/api/contact', { method: 'GET' });
-}
-
 /**
  * The route module keeps per-instance state (the in-memory fallback buffer),
  * so each test loads a freshly evaluated copy.
@@ -242,7 +238,7 @@ describe('GET /api/contact', () => {
   it('returns an empty list when MONGODB_URI is not configured', async () => {
     vi.stubEnv('MONGODB_URI', undefined);
     const { GET } = await loadRoute();
-    const res = await GET(getRequest());
+    const res = await GET();
 
     expect(res.status).toBe(200);
     await expect(res.json()).resolves.toEqual({
@@ -258,7 +254,7 @@ describe('GET /api/contact', () => {
     }));
 
     const { GET } = await loadRoute();
-    const res = await GET(getRequest());
+    const res = await GET();
 
     expect(res.status).toBe(200);
     await expect(res.json()).resolves.toEqual({ data: docs });
@@ -276,7 +272,7 @@ describe('GET /api/contact', () => {
     mocks.find.mockImplementation(() => ({
       sort: vi.fn().mockRejectedValue(new Error('mongo down')),
     }));
-    const res = await GET(getRequest());
+    const res = await GET();
 
     expect(res.status).toBe(200);
     const body = await res.json();

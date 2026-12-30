@@ -64,6 +64,10 @@ const Cursor = () => {
     // Touch and pen devices keep their native behaviour.
     if (window.matchMedia('(pointer: coarse)').matches) return;
 
+    // The custom cursor is enabled only after mount, once matchMedia can
+    // confirm the pointer is fine; it is unavailable during SSR, so this
+    // cannot be state initialisation.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setActive(true);
     document.documentElement.classList.add('cursor-hidden');
 

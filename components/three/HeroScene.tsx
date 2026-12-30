@@ -56,7 +56,7 @@ function Sculpture({ state }: { state: React.MutableRefObject<MotionState> }) {
   const outer = useRef<THREE.Group>(null);
   const inner = useRef<THREE.Group>(null);
   const plateRefs = useRef<Array<THREE.Mesh | null>>([]);
-  const plates = useMemo(buildPlates, []);
+  const plates = useMemo(() => buildPlates(), []);
 
   // Two shared materials beat eleven private ones: fewer state changes and the
   // glaze stays identical across the whole stack.
@@ -193,6 +193,10 @@ function Rig({ state }: { state: React.MutableRefObject<MotionState> }) {
     };
     const onScroll = () => {
       const progress = Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
+      // `state` is a shared mutable ref by design: it lives outside React's
+      // render cycle so the R3F frame loop can read pointer/scroll values
+      // without triggering re-renders.
+      // eslint-disable-next-line react-hooks/immutability
       state.current.scroll = progress;
       if (state.current.reduced) invalidate();
     };
