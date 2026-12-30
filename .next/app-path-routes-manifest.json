@@ -1,7 +1,7 @@
 {
-  "/_global-error/page": "/_global-error",
   "/_not-found/page": "/_not-found",
-  "/admin/messages/page": "/admin/messages",
+  "/_global-error/page": "/_global-error",
   "/api/contact/route": "/api/contact",
+  "/admin/messages/page": "/admin/messages",
   "/page": "/"
 }

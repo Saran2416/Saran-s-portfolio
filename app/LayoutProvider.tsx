@@ -1,91 +1,110 @@
 'use client';
 
-import { createGlobalStyle, ThemeProvider } from 'styled-components';
+import React from 'react';
+import styled, { createGlobalStyle, ThemeProvider } from 'styled-components';
 import { theme } from './theme';
-import { useState, useEffect } from 'react';
+import { color, font } from './tokens';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import CustomCursor from '../components/CustomCursor';
-import ScrollProgress from '../components/ScrollProgress';
-import LoadingScreen from '../components/LoadingScreen';
-import ImmersiveBackground from '../components/ImmersiveBackground';
+import Cursor from '../components/Cursor';
+import Grain from '../components/Grain';
 
 const GlobalStyle = createGlobalStyle`
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
   body {
     margin: 0;
-    padding: 0;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-    background: #050510;
-    color: #f8fafc;
+    background-color: ${color.ink};
+    color: ${color.bone};
+    font-family: ${font.body};
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    font-weight: 400;
+    letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
     overflow-x: hidden;
-    min-height: 100vh;
-    cursor: none;
-    perspective: 1600px;
-  }
-  @media (pointer: coarse) {
-    body { cursor: auto; }
-  }
-  /* Native cursors stay usable where text is entered */
-  input, textarea { cursor: text; }
-  select { cursor: auto; }
-  input[type='submit'], input[type='button'], button { cursor: pointer; }
-  a { text-decoration: none; color: inherit; }
-  ::selection { background: rgba(129, 140, 248, 0.4); color: #f8fafc; }
-
-  main {
-    position: relative;
-    z-index: 1;
-    transform-style: preserve-3d;
-  }
-  section {
-    position: relative;
-    z-index: 1;
-    transform-style: preserve-3d;
   }
 
-  /* 3D utility */
-  .preserve-3d { transform-style: preserve-3d; }
-  .glass-3d {
-    background: linear-gradient(145deg, rgba(129, 140, 248, 0.12) 0%, rgba(168, 85, 247, 0.08) 100%);
-    border: 1px solid rgba(129, 140, 248, 0.3);
-    backdrop-filter: blur(24px) saturate(180%);
-    box-shadow: 0 30px 70px rgba(5, 5, 16, 0.7), inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 1px rgba(129, 140, 248, 0.12);
+  /* Display type is serif by default. It is the loudest single decision on
+     the page, so it is also the one that has to be earned — see Hero. */
+  h1, h2, h3, h4, h5 {
+    margin: 0;
+    font-family: ${font.display};
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.022em;
+    color: ${color.bone};
   }
 
-  ::-webkit-scrollbar { width: 10px; }
-  ::-webkit-scrollbar-track { background: #050510; }
+  p { margin: 0; }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* The header is fixed, so anchored sections need room to land. */
+  section[id] { scroll-margin-top: 88px; }
+
+  button { font: inherit; color: inherit; background: none; border: none; padding: 0; }
+
+  img, svg, canvas { display: block; max-width: 100%; }
+
+  ::selection { background: ${color.oxide}; color: ${color.bone}; }
+
+  :focus-visible {
+    outline: 1px solid ${color.oxide};
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: ${color.ink}; }
   ::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, #6366f1, #a855f7);
+    background: ${color.line};
+    border: 3px solid ${color.ink};
     border-radius: 6px;
-    border: 2px solid #050510;
   }
-  ::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(180deg, #818cf8, #c084fc);
+  ::-webkit-scrollbar-thumb:hover { background: #3A3327; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 `;
 
-const LayoutProvider = ({ children }: { children: React.ReactNode }) => {
-  const [loading, setLoading] = useState(true);
+// Barely-there warmth in the corners. Two very low alpha radials, nothing
+// that reads as a "glow" — it only stops the charcoal from looking flat.
+const Ambient = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 620px at 82% -8%, rgba(194, 86, 47, 0.075), transparent 62%),
+    radial-gradient(900px 560px at 4% 4%, rgba(143, 169, 189, 0.05), transparent 60%),
+    radial-gradient(1200px 800px at 50% 108%, rgba(194, 86, 47, 0.045), transparent 65%);
+`;
 
-  useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 2600);
-    return () => clearTimeout(timer);
-  }, []);
-
-  return (
-    <ThemeProvider theme={theme}>
-      <GlobalStyle />
-      <ImmersiveBackground />
-      {loading && <LoadingScreen onComplete={() => setLoading(false)} />}
-      <CustomCursor />
-      <ScrollProgress />
-      <Header />
-      <main>{children}</main>
-      <Footer />
-    </ThemeProvider>
-  );
-};
+const LayoutProvider = ({ children }: { children: React.ReactNode }) => (
+  <ThemeProvider theme={theme}>
+    <GlobalStyle />
+    <Ambient aria-hidden="true" />
+    <Grain />
+    <Cursor />
+    <Header />
+    <main style={{ position: 'relative', zIndex: 1 }}>{children}</main>
+    <Footer />
+  </ThemeProvider>
+);
 
 export default LayoutProvider;

@@ -2,202 +2,229 @@
 
 import React, { useEffect, useState } from 'react';
 import styled from 'styled-components';
-import { motion, AnimatePresence } from 'framer-motion';
-import '../app/theme';
+import { AnimatePresence, motion } from 'framer-motion';
+import { color, font, motion as m } from '../app/tokens';
+import { Container } from './primitives';
 
-// NOTE: HeaderContainer is a motion component, so the CSS
-// `translateX(-50%)` centering would be overwritten by framer-motion's
-// inline transform. We pass x:'-50%' via the style prop instead so
-// motion merges it with its y animation.
-const HeaderContainer = styled(motion.header)<{ $scrolled: boolean }>`
+const Bar = styled(motion.header)<{ $solid: boolean }>`
   position: fixed;
-  top: ${(p) => (p.$scrolled ? '12px' : '0')};
-  left: 50%;
-  width: ${(p) => (p.$scrolled ? 'min(1180px, calc(100% - 2rem))' : '100%')};
-  border-radius: ${(p) => (p.$scrolled ? '18px' : '0')};
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  background: ${(p) => (p.$scrolled ? 'rgba(13, 20, 28, 0.72)' : 'rgba(10, 14, 19, 0.6)')};
-  border: 1px solid rgba(148, 163, 184, ${(p) => (p.$scrolled ? '0.18' : '0.1')});
-  border-left: none;
-  border-right: none;
-  box-shadow: ${(p) => (p.$scrolled ? '0 18px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08)' : 'none')};
-  z-index: 1000;
-  padding: 0.85rem 0;
-  transition: width 0.35s ease, top 0.35s ease, background 0.35s ease;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  border-bottom: 1px solid ${(p) => (p.$solid ? color.line : 'transparent')};
+  background: ${(p) => (p.$solid ? 'rgba(12, 11, 10, 0.82)' : 'transparent')};
+  backdrop-filter: ${(p) => (p.$solid ? 'blur(14px) saturate(140%)' : 'none')};
+  -webkit-backdrop-filter: ${(p) => (p.$solid ? 'blur(14px) saturate(140%)' : 'none')};
+  transition: background ${m.base} ${m.ease}, border-color ${m.base} ${m.ease};
 `;
 
-const Inner = styled.div`
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 1.4rem;
+const Row = styled.div`
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
+  gap: 2rem;
+  height: 72px;
 `;
 
-const Logo = styled(motion.div)`
-  font-weight: 800;
-  font-size: 1.2rem;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  white-space: nowrap;
-`;
+const Wordmark = styled.a`
+  display: inline-flex;
+  align-items: baseline;
+  font-family: ${font.display};
+  font-size: 1.4rem;
+  line-height: 1;
+  color: ${color.bone};
+  letter-spacing: -0.01em;
 
-const LogoCube = styled.span`
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  display: inline-grid;
-  place-items: center;
-  font-size: 0.9rem;
-  color: #06121a;
-  background: linear-gradient(135deg, #38bdf8, #2dd4bf);
-  box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35), inset 0 1px 0 rgba(255,255,255,0.5);
-`;
-
-const LogoText = styled.span`
-  color: #f1f5f9;
-  span { color: #38bdf8; }
+  i {
+    color: ${color.oxide};
+    font-style: normal;
+  }
 `;
 
 const Nav = styled.nav`
   display: flex;
-  gap: 0.25rem;
-  @media (max-width: 900px) { display: none; }
+  align-items: center;
+  gap: 2rem;
+
+  @media (max-width: 860px) {
+    display: none;
+  }
 `;
 
-const NavLink = styled(motion.a)<{ $active?: boolean }>`
-  color: ${(p) => (p.$active ? '#f1f5f9' : 'rgba(203, 213, 225, 0.75)')};
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.9rem;
-  padding: 0.55rem 0.9rem;
-  border-radius: 10px;
-  background: ${(p) => (p.$active ? 'rgba(56, 189, 248, 0.12)' : 'transparent')};
-  border: 1px solid ${(p) => (p.$active ? 'rgba(56, 189, 248, 0.3)' : 'transparent')};
-  transition: background 0.25s ease, color 0.25s ease;
-  white-space: nowrap;
-  &:hover { color: #fff; background: rgba(148, 163, 184, 0.12); }
-`;
+const NavLink = styled.a<{ $active: boolean }>`
+  position: relative;
+  font-family: ${font.mono};
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: ${(p) => (p.$active ? color.bone : color.boneFaint)};
+  transition: color ${m.fast} ${m.ease};
 
-const CTA = styled(motion.a)`
-  padding: 0.6rem 1.2rem;
-  border-radius: 10px;
-  font-weight: 700;
-  font-size: 0.88rem;
-  color: #06121a;
-  background: linear-gradient(135deg, #38bdf8, #2dd4bf);
-  box-shadow: 0 8px 22px rgba(56, 189, 248, 0.32), inset 0 1px 0 rgba(255,255,255,0.5);
-  cursor: pointer;
-  white-space: nowrap;
-  @media (max-width: 900px) { display: none; }
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    width: 100%;
+    height: 1px;
+    background: ${color.oxide};
+    transform: scaleX(${(p) => (p.$active ? 1 : 0)});
+    transform-origin: left;
+    transition: transform ${m.base} ${m.ease};
+  }
+
+  &:hover {
+    color: ${color.bone};
+    &::after {
+      transform: scaleX(1);
+    }
+  }
 `;
 
 const Burger = styled.button`
   display: none;
-  background: rgba(148, 163, 184, 0.1);
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  color: #f1f5f9;
-  border-radius: 10px;
-  width: 42px;
-  height: 42px;
-  font-size: 1.2rem;
-  cursor: pointer;
-  @media (max-width: 900px) { display: block; }
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid ${color.line};
+  border-radius: 2px;
+  color: ${color.bone};
+
+  @media (max-width: 860px) {
+    display: inline-flex;
+  }
+
+  span {
+    display: block;
+    width: 15px;
+    height: 1px;
+    background: currentColor;
+    position: relative;
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      width: 15px;
+      height: 1px;
+      background: currentColor;
+      transition: transform ${m.fast} ${m.ease};
+    }
+    &::before { top: -4px; }
+    &::after { top: 4px; }
+  }
 `;
 
-const MobilePanel = styled(motion.div)`
+const Panel = styled(motion.nav)`
   position: fixed;
-  top: 74px;
-  left: 1rem;
-  right: 1rem;
-  z-index: 999;
-  border-radius: 16px;
-  padding: 0.8rem;
-  background: rgba(13, 20, 28, 0.94);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+  top: 72px;
+  left: 0;
+  right: 0;
+  z-index: 49;
   display: grid;
-  gap: 0.3rem;
+  gap: 0.25rem;
+  padding: 1rem clamp(1.25rem, 4vw, 3.5rem) 1.75rem;
+  background: rgba(12, 11, 10, 0.97);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid ${color.line};
+
+  @media (min-width: 861px) {
+    display: none;
+  }
 `;
+
+const PanelLink = styled.a`
+  font-family: ${font.mono};
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: ${color.boneDim};
+  padding: 0.85rem 0;
+  border-bottom: 1px solid ${color.lineSoft};
+
+  &:last-of-type {
+    border-bottom: 0;
+  }
+`;
+
+const LINKS: Array<[string, string]> = [
+  ['About', 'about'],
+  ['Work', 'work'],
+  ['Stack', 'stack'],
+  ['Journey', 'journey'],
+  ['Contact', 'contact'],
+];
 
 const Header = () => {
-  const [scrolled, setScrolled] = useState(false);
+  const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState('hero');
+  const [active, setActive] = useState('');
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 30);
-      const ids = ['hero', 'about', 'skills', 'projects', 'timeline', 'achievements', 'contact'];
-      let cur = 'hero';
-      for (const id of ids) {
+      setSolid(window.scrollY > 24);
+
+      // Whichever section owns the upper third of the viewport is "current".
+      let current = '';
+      for (const [, id] of LINKS) {
         const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top < window.innerHeight * 0.4) cur = id;
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= window.innerHeight * 0.34) current = id;
       }
-      setActive(cur);
+      setActive(current);
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
+
     onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   const go = (id: string) => {
     setOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-
-  const links = [
-    ['hero', 'Home'],
-    ['about', 'About'],
-    ['skills', 'Skills'],
-    ['projects', 'Work'],
-    ['timeline', 'Journey'],
-    ['achievements', 'Awards'],
-    ['contact', 'Contact'],
-  ];
 
   return (
     <>
-      <HeaderContainer
-        $scrolled={scrolled}
-        style={{ x: '-50%' }}
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <Inner>
-          <Logo onClick={() => go('hero')} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-            <LogoCube>◈</LogoCube>
-            <LogoText>SARAN<span>.DEV</span></LogoText>
-          </Logo>
-          <Nav>
-            {links.map(([id, label]) => (
-              <NavLink key={id} $active={active === id} onClick={() => go(id)}>
-                {label}
-              </NavLink>
-            ))}
-          </Nav>
-          <CTA onClick={() => go('contact')} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
-            Hire Me →
-          </CTA>
-          <Burger onClick={() => setOpen((v) => !v)} aria-label="Menu">{open ? '✕' : '☰'}</Burger>
-        </Inner>
-      </HeaderContainer>
+      <Bar $solid={solid} initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}>
+        <Container>
+          <Row>
+            <Wordmark href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+              Saran<i>.</i>
+            </Wordmark>
+
+            <Nav>
+              {LINKS.map(([label, id]) => (
+                <NavLink key={id} href={`#${id}`} $active={active === id} onClick={(e) => { e.preventDefault(); go(id); }}>
+                  {label}
+                </NavLink>
+              ))}
+            </Nav>
+
+            <Burger onClick={() => setOpen((v) => !v)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}>
+              <span />
+            </Burger>
+          </Row>
+        </Container>
+      </Bar>
+
       <AnimatePresence>
         {open && (
-          <MobilePanel initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
-            {links.map(([id, label]) => (
-              <NavLink key={id} $active={active === id} onClick={() => go(id)}>{label}</NavLink>
+          <Panel
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {LINKS.map(([label, id]) => (
+              <PanelLink key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); go(id); }}>
+                {label}
+              </PanelLink>
             ))}
-          </MobilePanel>
+          </Panel>
         )}
       </AnimatePresence>
     </>

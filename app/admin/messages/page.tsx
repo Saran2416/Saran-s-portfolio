@@ -7,7 +7,7 @@ import '../../theme';
 
 const AdminContainer = styled.div`
   min-height: 100vh;
-  background: linear-gradient(135deg, #1a1a1a 0%, rgba(38, 26, 62, 0.5) 100%);
+  background: radial-gradient(900px 600px at 15% -5%, rgba(77, 49, 193, 0.22), transparent 65%), #010102;
   padding: 2rem;
 `;
 
@@ -24,7 +24,7 @@ const Title = styled.h1`
   font-size: 2.5rem;
   color: #fff;
   margin: 0;
-  background: linear-gradient(45deg, #38bdf8, #94a3b8);
+  background: linear-gradient(45deg, #FCFCFC, #9F95D0);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -32,17 +32,17 @@ const Title = styled.h1`
 
 const BackButton = styled.a`
   padding: 0.75rem 1.5rem;
-  background: rgba(0, 212, 255, 0.1);
-  border: 1px solid rgba(0, 212, 255, 0.3);
+  background: rgba(141, 116, 234, 0.1);
+  border: 1px solid rgba(141, 116, 234, 0.3);
   border-radius: 8px;
-  color: #00d4ff;
+  color: #8D74EA;
   text-decoration: none;
   font-weight: 500;
   transition: all 0.3s ease;
 
   &:hover {
-    background: rgba(0, 212, 255, 0.2);
-    border-color: #00d4ff;
+    background: rgba(141, 116, 234, 0.2);
+    border-color: #8D74EA;
   }
 `;
 
@@ -62,8 +62,8 @@ const MessageCard = styled(motion.div)`
   transition: all 0.3s ease;
 
   &:hover {
-    border-color: rgba(0, 212, 255, 0.3);
-    box-shadow: 0 0 30px rgba(0, 212, 255, 0.1);
+    border-color: rgba(141, 116, 234, 0.3);
+    box-shadow: 0 0 30px rgba(141, 116, 234, 0.1);
   }
 `;
 
@@ -126,7 +126,7 @@ const LoadingContainer = styled(motion.div)`
   justify-content: center;
   align-items: center;
   min-height: 400px;
-  color: #00d4ff;
+  color: #8D74EA;
   font-size: 1.2rem;
 `;
 
@@ -141,8 +141,8 @@ const EmptyContainer = styled(motion.div)`
 `;
 
 const Stats = styled.div`
-  background: rgba(0, 212, 255, 0.05);
-  border: 1px solid rgba(0, 212, 255, 0.2);
+  background: rgba(141, 116, 234, 0.05);
+  border: 1px solid rgba(141, 116, 234, 0.2);
   border-radius: 10px;
   padding: 1.5rem;
   margin-bottom: 2rem;
@@ -158,7 +158,7 @@ const StatItem = styled.div`
 const StatValue = styled.div`
   font-size: 2rem;
   font-weight: bold;
-  color: #00d4ff;
+  color: #8D74EA;
   margin-bottom: 0.5rem;
 `;
 
@@ -299,7 +299,7 @@ export default function AdminMessages() {
                 <MetaItem>
                   <MetaLabel>Email</MetaLabel>
                   <MetaValue>
-                    <a href={`mailto:${message.email}`} style={{ color: '#00d4ff', textDecoration: 'none' }}>
+                    <a href={`mailto:${message.email}`} style={{ color: '#8D74EA', textDecoration: 'none' }}>
                       {message.email}
                     </a>
                   </MetaValue>
