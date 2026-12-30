@@ -1,30 +1,27 @@
 # S.Saran - Full-Stack Developer Portfolio
 
-A modern, high-performance personal portfolio website built with **Next.js 15**, **Styled Components**, and **Framer Motion**. Featuring a sleek dark futuristic theme, smooth smooth scrolling, and a fully responsive design.
-
-## 🚀 Live Demo
-[Link to your deployed site here]
+A modern, high-performance personal portfolio website built with **Next.js 16**, **TypeScript**, **Styled Components**, and **Framer Motion**. The design is a warm charcoal-and-bone editorial look with a single oxide accent, a WebGL hero sculpture, and restrained motion throughout.
 
 ## ✨ Features
-- **Dynamic Hero Section:** Animated typing effects and interactive background.
-- **Glassmorphic UI:** Modern design using backdrop filters and neon gradients.
-- **Custom Cursor:** Interactive trail effect that reacts to your movement.
+- **3D Hero Sculpture:** A react-three-fiber "contour-slice" object with pointer parallax, scroll response, and reduced-motion / off-screen frameloop gating.
+- **Editorial Design System:** Shared design tokens (palette, type, spacing, motion) driving styled-components, with a custom two-part cursor and film-grain overlay.
+- **Contact API:** Validated form submissions persisted to MongoDB, with optional email notifications and an in-memory fallback when the database is unavailable.
 - **Responsive Layout:** Optimized for desktop, tablet, and mobile devices.
 - **Next.js App Router:** Utilizing the latest React features for speed and SEO.
-- **Styled Components:** Fully customized CSS-in-JS for maximum design flexibility.
+- **Tested:** Vitest suite covering the contact API, validation rules, and design tokens.
 
 ## 🛠️ Built With
 - **Frontend:** [Next.js](https://nextjs.org/), [React](https://reactjs.org/)
 - **Styling:** [Styled Components](https://styled-components.com/)
 - **Animations:** [Framer Motion](https://www.framer.com/motion/)
-- **Icons:** Custom SVG and Emojis
+- **3D:** [Three.js](https://threejs.org/), [React Three Fiber](https://github.com/pmndrs/react-three-fiber)
 - **Language:** [TypeScript](https://www.typescriptlang.org/)
 
 ## 📦 Getting Started
 
 ### Prerequisites
 - Node.js 18.x or later
-- npm or yarn
+- npm
 
 ### Installation
 1. Clone the repository:
@@ -39,17 +36,51 @@ A modern, high-performance personal portfolio website built with **Next.js 15**,
    ```bash
    npm install
    ```
-4. Run the development server:
+4. Configure environment variables (optional — see below):
+   ```bash
+   cp .env.example .env.local
+   ```
+5. Run the development server:
    ```bash
    npm run dev
    ```
-5. Open [http://localhost:3000](http://localhost:3000) in your browser.
+6. Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## 🔧 Environment Variables
+
+Copy `.env.example` to `.env.local`. All variables are optional; the site runs without them, with reduced functionality:
+
+| Variable | Purpose when unset |
+| --- | --- |
+| `MONGODB_URI` | Contact submissions are kept in an in-memory buffer for the process lifetime instead of being persisted. |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_TO` | Notification emails for new contact submissions are skipped. |
+| `EMAIL_FROM` | Falls back to `EMAIL_USER` as the sender. |
+
+Never commit `.env.local` — it is git-ignored, and `.env.example` contains placeholders only.
+
+## 📜 Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the dev server (webpack). |
+| `npm run build` | Production build. |
+| `npm start` | Serve the production build. |
+| `npm run lint` | ESLint (flat config, `eslint-config-next`). |
+| `npm test` | Run the Vitest suite once. |
+| `npm run test:watch` | Run the Vitest suite in watch mode. |
 
 ## 📁 Project Structure
-- `/app`: Next.js App Router pages and global layouts.
-- `/components`: Reusable UI components (Hero, About, Projects, etc.).
-- `/public`: Static assets like profile images and icons.
-- `registry.tsx`: Styled Components SSR configuration.
+- `/app`: Next.js App Router pages, layouts, design tokens and theme.
+- `/app/api/contact`: Contact form API (POST to submit, GET to list).
+- `/app/admin/messages`: Contact message viewer (see security note below).
+- `/components`: UI components (Hero, About, Work, Stack, Journey, Contact, etc.).
+- `/components/three`: react-three-fiber hero scene.
+- `/lib`: Shared server/data code (MongoDB connection, Mongoose models, site data, validation).
+- `/public`: Static assets like profile images.
+
+## ⚠️ Known Security Issue (unauthenticated admin)
+
+`/admin/messages` and `GET /api/contact` currently expose **all contact-form submissions** (names, emails, messages) to anyone who knows the URL. There is no authentication and no pagination. This is a known, accepted-for-now gap: decide on an auth approach (e.g. a protected route with a session, or removing the public listing entirely) before driving real traffic to the site.
 
 ## 👤 Author
 **S.Saran**
