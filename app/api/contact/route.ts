@@ -48,26 +48,49 @@ const sendNotificationEmail = async (payload: { name: string; email: string; mes
   await transporter.sendMail(mailOptions);
 };
 
+const MAX_NAME_LENGTH = 100;
+const MAX_EMAIL_LENGTH = 254; // RFC 5321 path limit
+const MAX_MESSAGE_LENGTH = 5000;
+
 export async function POST(request: NextRequest) {
-  const body = await request.json();
-  const { name, email, message } = body;
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: 'Invalid request body' },
+      { status: 400 }
+    );
+  }
+
+  const { name, email, message } = (body ?? {}) as Record<string, unknown>;
 
   // Validation
-  if (!name || !email || !message) {
+  if (
+    typeof name !== 'string' ||
+    typeof email !== 'string' ||
+    typeof message !== 'string' ||
+    !name ||
+    !email ||
+    !message
+  ) {
     return NextResponse.json(
       { error: 'Please provide all required fields' },
       { status: 400 }
     );
   }
 
-  if (name.trim().length < 2) {
+  const trimmedName = name.trim();
+  const trimmedMessage = message.trim();
+
+  if (trimmedName.length < 2) {
     return NextResponse.json(
       { error: 'Name must be at least 2 characters' },
       { status: 400 }
     );
   }
 
-  if (message.trim().length < 10) {
+  if (trimmedMessage.length < 10) {
     return NextResponse.json(
       { error: 'Message must be at least 10 characters' },
       { status: 400 }
@@ -81,10 +104,31 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  if (trimmedName.length > MAX_NAME_LENGTH) {
+    return NextResponse.json(
+      { error: `Name must be at most ${MAX_NAME_LENGTH} characters` },
+      { status: 400 }
+    );
+  }
+
+  if (email.length > MAX_EMAIL_LENGTH) {
+    return NextResponse.json(
+      { error: `Email must be at most ${MAX_EMAIL_LENGTH} characters` },
+      { status: 400 }
+    );
+  }
+
+  if (trimmedMessage.length > MAX_MESSAGE_LENGTH) {
+    return NextResponse.json(
+      { error: `Message must be at most ${MAX_MESSAGE_LENGTH} characters` },
+      { status: 400 }
+    );
+  }
+
   const contactPayload = {
-    name: name.trim(),
+    name: trimmedName,
     email: email.trim().toLowerCase(),
-    message: message.trim(),
+    message: trimmedMessage,
     createdAt: new Date().toISOString(),
   };
 

@@ -123,6 +123,85 @@ describe('POST /api/contact — validation', () => {
   });
 });
 
+describe('POST /api/contact — malformed input', () => {
+  function rawPost(body: string): NextRequest {
+    return new NextRequest('http://localhost/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+    });
+  }
+
+  it('rejects a malformed JSON body with 400 instead of crashing', async () => {
+    const { POST } = await loadRoute();
+    const res = await POST(rawPost('{not valid json'));
+
+    expect(res.status).toBe(400);
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects non-string fields with 400 instead of crashing', async () => {
+    const { POST } = await loadRoute();
+    const res = await POST(
+      postRequest({
+        name: 12345,
+        email: 'ada@example.com',
+        message: 'Hello there, this is a test message.',
+      })
+    );
+
+    expect(res.status).toBe(400);
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects a null body with 400', async () => {
+    const { POST } = await loadRoute();
+    const res = await POST(rawPost('null'));
+
+    expect(res.status).toBe(400);
+  });
+
+  it('rejects an oversized name with 400', async () => {
+    const { POST } = await loadRoute();
+    const res = await POST(postRequest({ ...VALID_CONTACT, name: 'a'.repeat(101) }));
+
+    expect(res.status).toBe(400);
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects an oversized message with 400', async () => {
+    const { POST } = await loadRoute();
+    const res = await POST(postRequest({ ...VALID_CONTACT, message: 'a'.repeat(5001) }));
+
+    expect(res.status).toBe(400);
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects an oversized email with 400', async () => {
+    const { POST } = await loadRoute();
+    // Syntactically valid, but longer than the 254-character limit.
+    const res = await POST(
+      postRequest({ ...VALID_CONTACT, email: `${'a'.repeat(250)}@example.com` })
+    );
+
+    expect(res.status).toBe(400);
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+
+  it('accepts values at the length limits', async () => {
+    const { POST } = await loadRoute();
+    const res = await POST(
+      postRequest({
+        ...VALID_CONTACT,
+        name: 'a'.repeat(100),
+        message: 'a'.repeat(5000),
+      })
+    );
+
+    expect(res.status).toBe(201);
+  });
+});
+
 describe('POST /api/contact — storage', () => {
   it('saves the contact and returns 201 when MongoDB is configured', async () => {
     const { POST } = await loadRoute();
