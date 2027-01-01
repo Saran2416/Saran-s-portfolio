@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-import { createAdminSessionToken } from '../../../lib/admin-auth';
 
 /**
  * This suite deliberately does NOT mock lib/mongodb: the behaviour under test
@@ -56,22 +55,4 @@ describe('contact API with MONGODB_URI unset', () => {
     expect(body.data).toMatchObject(VALID_CONTACT);
   });
 
-  it('returns an empty list from GET for an authenticated admin', async () => {
-    vi.stubEnv('ADMIN_PASSWORD', 'env-test-password');
-    vi.resetModules();
-    const { GET } = await import('./route');
-    const res = await GET(
-      new NextRequest('http://localhost/api/contact', {
-        headers: {
-          cookie: `admin_session=${createAdminSessionToken('env-test-password')}`,
-        },
-      })
-    );
-
-    expect(res.status).toBe(200);
-    await expect(res.json()).resolves.toEqual({
-      data: [],
-      warning: 'MONGODB_URI is not configured',
-    });
-  });
 });

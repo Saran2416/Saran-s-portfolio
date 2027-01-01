@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-import { createAdminSessionToken } from '../../../lib/admin-auth';
 
 // Mock state is hoisted so the vi.mock factories below can reference it.
 const mocks = vi.hoisted(() => ({
@@ -27,15 +26,6 @@ const VALID_CONTACT = {
 };
 
 const CREATED_DOC = { _id: 'doc1', ...VALID_CONTACT, createdAt: '2026-01-01T00:00:00.000Z' };
-
-const ADMIN_PASSWORD = 'test-admin-password';
-
-/** A GET request carrying a valid admin session cookie. */
-function authedGetRequest(): NextRequest {
-  return new NextRequest('http://localhost/api/contact', {
-    headers: { cookie: `admin_session=${createAdminSessionToken(ADMIN_PASSWORD)}` },
-  });
-}
 
 function postRequest(body: unknown): NextRequest {
   return new NextRequest('http://localhost/api/contact', {
@@ -368,25 +358,6 @@ describe('POST /api/contact — email notification', () => {
     expect(console.error).toHaveBeenCalled();
   });
 
-  it('does not duplicate the submission into the fallback buffer when only the email fails', async () => {
-    for (const [key, value] of Object.entries(EMAIL_ENV)) vi.stubEnv(key, value);
-    vi.stubEnv('ADMIN_PASSWORD', ADMIN_PASSWORD);
-    mocks.sendMail.mockRejectedValue(new Error('smtp down'));
-
-    const { POST, GET } = await loadRoute();
-    const postRes = await POST(postRequest(VALID_CONTACT));
-    expect(postRes.status).toBe(201);
-
-    // A later read that fails must show an empty buffer: the message was
-    // saved to the database, not re-buffered.
-    mocks.find.mockImplementation(() => ({
-      sort: vi.fn().mockRejectedValue(new Error('mongo down')),
-    }));
-    const res = await GET(authedGetRequest());
-    const body = await res.json();
-    expect(body.data).toHaveLength(0);
-  });
-
   it('returns the in-memory fallback when the email also fails and Mongo is not configured', async () => {
     vi.stubEnv('MONGODB_URI', undefined);
     for (const [key, value] of Object.entries(EMAIL_ENV)) vi.stubEnv(key, value);
@@ -461,89 +432,3 @@ describe('POST /api/contact — email notification', () => {
   });
 });
 
-describe('GET /api/contact — authentication', () => {
-  it('returns 503 when ADMIN_PASSWORD is not configured', async () => {
-    vi.stubEnv('ADMIN_PASSWORD', undefined);
-    const { GET } = await loadRoute();
-    const res = await GET(authedGetRequest());
-
-    expect(res.status).toBe(503);
-    expect(mocks.find).not.toHaveBeenCalled();
-  });
-
-  it('returns 401 without a session cookie', async () => {
-    vi.stubEnv('ADMIN_PASSWORD', ADMIN_PASSWORD);
-    const { GET } = await loadRoute();
-    const res = await GET(
-      new NextRequest('http://localhost/api/contact', { method: 'GET' })
-    );
-
-    expect(res.status).toBe(401);
-    expect(mocks.find).not.toHaveBeenCalled();
-  });
-
-  it('returns 401 for a forged session cookie', async () => {
-    vi.stubEnv('ADMIN_PASSWORD', ADMIN_PASSWORD);
-    const { GET } = await loadRoute();
-    const res = await GET(
-      new NextRequest('http://localhost/api/contact', {
-        headers: { cookie: 'admin_session=forged-token' },
-      })
-    );
-
-    expect(res.status).toBe(401);
-    expect(mocks.find).not.toHaveBeenCalled();
-  });
-});
-
-describe('GET /api/contact', () => {
-  beforeEach(() => {
-    vi.stubEnv('ADMIN_PASSWORD', ADMIN_PASSWORD);
-  });
-
-  it('returns an empty list when MONGODB_URI is not configured', async () => {
-    vi.stubEnv('MONGODB_URI', undefined);
-    const { GET } = await loadRoute();
-    const res = await GET(authedGetRequest());
-
-    expect(res.status).toBe(200);
-    await expect(res.json()).resolves.toEqual({
-      data: [],
-      warning: 'MONGODB_URI is not configured',
-    });
-  });
-
-  it('returns contacts from the database', async () => {
-    const docs = [{ _id: 'm1', ...VALID_CONTACT }, { _id: 'm2', ...VALID_CONTACT }];
-    mocks.find.mockImplementation(() => ({
-      sort: vi.fn().mockResolvedValue(docs),
-    }));
-
-    const { GET } = await loadRoute();
-    const res = await GET(authedGetRequest());
-
-    expect(res.status).toBe(200);
-    await expect(res.json()).resolves.toEqual({ data: docs });
-  });
-
-  it('returns the in-memory buffer when the database is unreachable', async () => {
-    const { POST, GET } = await loadRoute();
-
-    // A submission that could not be persisted lands in the fallback buffer.
-    mocks.create.mockRejectedValue(new Error('mongo down'));
-    const postRes = await POST(postRequest(VALID_CONTACT));
-    expect(postRes.status).toBe(200);
-
-    // A later read that also fails must surface the buffered submission.
-    mocks.find.mockImplementation(() => ({
-      sort: vi.fn().mockRejectedValue(new Error('mongo down')),
-    }));
-    const res = await GET(authedGetRequest());
-
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.warning).toBe('Could not fetch contacts from MongoDB. Using local cache.');
-    expect(body.data).toHaveLength(1);
-    expect(body.data[0]).toMatchObject(VALID_CONTACT);
-  });
-});

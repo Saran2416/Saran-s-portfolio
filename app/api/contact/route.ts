@@ -1,16 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import nodemailer, { type Transporter } from 'nodemailer';
-import {
-  ADMIN_SESSION_COOKIE,
-  isAdminConfigured,
-  isValidAdminSession,
-} from '../../../lib/admin-auth';
 import connectDB from '../../../lib/mongodb';
-import {
-  addFallbackContact,
-  getFallbackContacts,
-  type ContactPayload,
-} from '../../../lib/fallback-store';
+import { addFallbackContact, type ContactPayload } from '../../../lib/fallback-store';
 import Contact from '../../../lib/models/Contact';
 import { createRateLimiter, getClientKey } from '../../../lib/rate-limit';
 import { EMAIL_REGEX } from '../../../lib/validation';
@@ -241,51 +232,6 @@ export async function POST(request: NextRequest) {
         message: 'Message received (stored locally).',
         warning: 'Could not connect to MongoDB; saved locally for now.',
         data: contactPayload,
-      },
-      { status: 200 }
-    );
-  }
-}
-
-
-export async function GET(request: NextRequest) {
-  // Contact submissions are private: only an authenticated admin may list
-  // them. Unconfigured means the admin surface is disabled, not open.
-  if (!isAdminConfigured()) {
-    return NextResponse.json(
-      { error: 'Admin access is not configured. Set ADMIN_PASSWORD in .env.local.' },
-      { status: 503 }
-    );
-  }
-
-  if (!isValidAdminSession(request.cookies.get(ADMIN_SESSION_COOKIE)?.value)) {
-    return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
-  }
-
-  if (!process.env.MONGODB_URI) {
-    console.warn('MONGODB_URI is not configured. Returning empty list.');
-    return NextResponse.json(
-      { data: [], warning: 'MONGODB_URI is not configured' },
-      { status: 200 }
-    );
-  }
-
-  try {
-    await connectDB();
-    const contacts = await Contact.find().sort({ createdAt: -1 });
-
-    return NextResponse.json(
-      {
-        data: contacts,
-      },
-      { status: 200 }
-    );
-  } catch (error) {
-    console.error('Fetch contacts error:', error);
-    return NextResponse.json(
-      {
-        data: getFallbackContacts(),
-        warning: 'Could not fetch contacts from MongoDB. Using local cache.',
       },
       { status: 200 }
     );
