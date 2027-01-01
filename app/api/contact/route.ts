@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import nodemailer from 'nodemailer';
+import nodemailer, { type Transporter } from 'nodemailer';
 import {
   ADMIN_SESSION_COOKIE,
   isAdminConfigured,
@@ -18,6 +18,32 @@ import { EMAIL_REGEX } from '../../../lib/validation';
 // Spam guard: 5 submissions per 10 minutes per client. Per-instance state —
 // see lib/rate-limit.ts for the caveat and the upgrade path.
 const submitLimiter = createRateLimiter(5, 10 * 60 * 1000);
+
+// Transporters pool SMTP connections and are meant to be reused, so one is
+// built per configuration and kept. The fingerprint rebuilds it if the email
+// environment ever changes within a process lifetime.
+let cachedTransporter: { key: string; instance: Transporter } | null = null;
+
+const getTransporter = (
+  host: string,
+  port: number,
+  user: string,
+  pass: string
+): Transporter => {
+  const key = `${host}:${port}:${user}:${pass}`;
+  if (!cachedTransporter || cachedTransporter.key !== key) {
+    cachedTransporter = {
+      key,
+      instance: nodemailer.createTransport({
+        host,
+        port,
+        secure: port === 465, // true for 465, false for other ports
+        auth: { user, pass },
+      }),
+    };
+  }
+  return cachedTransporter.instance;
+};
 
 /** Escape user input before interpolating it into the notification email's HTML. */
 const escapeHtml = (value: string): string =>
@@ -43,15 +69,12 @@ const sendNotificationEmail = async (payload: ContactPayload) => {
     return;
   }
 
-  const transporter = nodemailer.createTransport({
-    host: EMAIL_HOST,
-    port: Number(EMAIL_PORT),
-    secure: Number(EMAIL_PORT) === 465, // true for 465, false for other ports
-    auth: {
-      user: EMAIL_USER,
-      pass: EMAIL_PASS,
-    },
-  });
+  const transporter = getTransporter(
+    EMAIL_HOST,
+    Number(EMAIL_PORT),
+    EMAIL_USER,
+    EMAIL_PASS
+  );
 
   const mailOptions = {
     from: EMAIL_FROM || EMAIL_USER,
