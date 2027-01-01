@@ -157,7 +157,12 @@ const Header = () => {
   const [active, setActive] = useState('');
 
   useEffect(() => {
-    const onScroll = () => {
+    // Coalesce scroll work to at most one update per animation frame: the
+    // handler only schedules, so rapid scroll events never queue up
+    // redundant layout queries.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
       setSolid(window.scrollY > 24);
 
       // Whichever section owns the upper third of the viewport is "current".
@@ -169,10 +174,16 @@ const Header = () => {
       }
       setActive(current);
     };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
 
-    onScroll();
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   const go = (id: string) => {
