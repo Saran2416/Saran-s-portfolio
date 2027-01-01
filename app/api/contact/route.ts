@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import connectDB from '../../../lib/mongodb';
+import {
+  addFallbackContact,
+  getFallbackContacts,
+  type ContactPayload,
+} from '../../../lib/fallback-store';
 import Contact from '../../../lib/models/Contact';
 import { EMAIL_REGEX } from '../../../lib/validation';
-
-const fallbackContacts: Array<{ name: string; email: string; message: string; createdAt: string }> = [];
 
 /** Escape user input before interpolating it into the notification email's HTML. */
 const escapeHtml = (value: string): string =>
@@ -15,7 +18,7 @@ const escapeHtml = (value: string): string =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-const sendNotificationEmail = async (payload: { name: string; email: string; message: string; createdAt: string }) => {
+const sendNotificationEmail = async (payload: ContactPayload) => {
   const {
     EMAIL_HOST,
     EMAIL_PORT,
@@ -153,7 +156,7 @@ export async function POST(request: NextRequest) {
 
   if (!process.env.MONGODB_URI) {
     // Fallback storage when MongoDB isn't configured
-    fallbackContacts.unshift(contactPayload);
+    addFallbackContact(contactPayload);
 
     await notifySafely();
 
@@ -187,7 +190,7 @@ export async function POST(request: NextRequest) {
     console.error('Contact form error:', error);
 
     // Store in fallback buffer so submissions aren't lost
-    fallbackContacts.unshift(contactPayload);
+    addFallbackContact(contactPayload);
 
     // Send notification email even if Mongo fails
     await notifySafely();
@@ -227,7 +230,7 @@ export async function GET() {
     console.error('Fetch contacts error:', error);
     return NextResponse.json(
       {
-        data: fallbackContacts,
+        data: getFallbackContacts(),
         warning: 'Could not fetch contacts from MongoDB. Using local cache.',
       },
       { status: 200 }
