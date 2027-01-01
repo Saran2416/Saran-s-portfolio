@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
+import {
+  ADMIN_SESSION_COOKIE,
+  isAdminConfigured,
+  isValidAdminSession,
+} from '../../../lib/admin-auth';
 import connectDB from '../../../lib/mongodb';
 import {
   addFallbackContact,
@@ -220,7 +225,20 @@ export async function POST(request: NextRequest) {
 }
 
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  // Contact submissions are private: only an authenticated admin may list
+  // them. Unconfigured means the admin surface is disabled, not open.
+  if (!isAdminConfigured()) {
+    return NextResponse.json(
+      { error: 'Admin access is not configured. Set ADMIN_PASSWORD in .env.local.' },
+      { status: 503 }
+    );
+  }
+
+  if (!isValidAdminSession(request.cookies.get(ADMIN_SESSION_COOKIE)?.value)) {
+    return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+  }
+
   if (!process.env.MONGODB_URI) {
     console.warn('MONGODB_URI is not configured. Returning empty list.');
     return NextResponse.json(
