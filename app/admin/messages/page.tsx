@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
-import '../../theme';
 
 const AdminContainer = styled.div`
   min-height: 100vh;

@@ -1,8 +1,7 @@
 'use client';
 
 import React from 'react';
-import styled, { createGlobalStyle, ThemeProvider } from 'styled-components';
-import { theme } from './theme';
+import styled, { createGlobalStyle } from 'styled-components';
 import { color, font } from './tokens';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -96,7 +95,7 @@ const Ambient = styled.div`
 `;
 
 const LayoutProvider = ({ children }: { children: React.ReactNode }) => (
-  <ThemeProvider theme={theme}>
+  <>
     <GlobalStyle />
     <Ambient aria-hidden="true" />
     <Grain />
@@ -104,7 +103,7 @@ const LayoutProvider = ({ children }: { children: React.ReactNode }) => (
     <Header />
     <main style={{ position: 'relative', zIndex: 1 }}>{children}</main>
     <Footer />
-  </ThemeProvider>
+  </>
 );
 
 export default LayoutProvider;
