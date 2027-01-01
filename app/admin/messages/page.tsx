@@ -167,6 +167,79 @@ const StatLabel = styled.div`
   font-size: 0.9rem;
 `;
 
+const LoginCard = styled(motion.div)`
+  max-width: 420px;
+  margin: 4rem auto 0;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 15px;
+  padding: 2.5rem 2rem;
+  text-align: center;
+
+  h2 {
+    color: #fff;
+    margin: 0 0 0.5rem;
+    font-size: 1.5rem;
+  }
+
+  p {
+    color: rgba(255, 255, 255, 0.6);
+    margin: 0 0 1.5rem;
+    font-size: 0.95rem;
+  }
+`;
+
+const LoginInput = styled.input`
+  width: 100%;
+  padding: 0.85rem 1rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(141, 116, 234, 0.3);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.3s ease;
+
+  &:focus {
+    border-color: #8D74EA;
+  }
+
+  &::placeholder {
+    color: rgba(255, 255, 255, 0.35);
+  }
+`;
+
+const LoginButton = styled.button`
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.85rem 1.5rem;
+  background: rgba(141, 116, 234, 0.15);
+  border: 1px solid rgba(141, 116, 234, 0.4);
+  border-radius: 8px;
+  color: #8D74EA;
+  font-weight: 500;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover:not(:disabled) {
+    background: rgba(141, 116, 234, 0.25);
+    border-color: #8D74EA;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+`;
+
+const LoginError = styled.p`
+  color: #ef4444;
+  font-size: 0.9rem;
+  margin: 0.75rem 0 0;
+`;
+
 interface Message {
   _id: string;
   name: string;
@@ -180,6 +253,10 @@ export default function AdminMessages() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [warning, setWarning] = useState('');
+  const [authRequired, setAuthRequired] = useState(false);
+  const [password, setPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [loggingIn, setLoggingIn] = useState(false);
 
   useEffect(() => {
     fetchMessages();
@@ -188,12 +265,20 @@ export default function AdminMessages() {
   const fetchMessages = async () => {
     try {
       const response = await fetch('/api/contact');
+
+      if (response.status === 401) {
+        // No valid session — show the password form instead of an error.
+        setAuthRequired(true);
+        return;
+      }
+
       const data = await response.json();
 
       if (!response.ok) {
         throw new Error(data.error || 'Failed to fetch messages');
       }
 
+      setAuthRequired(false);
       setMessages(Array.isArray(data.data) ? data.data : []);
 
       if (data.warning) {
@@ -207,6 +292,33 @@ export default function AdminMessages() {
     }
   };
 
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoggingIn(true);
+    setLoginError('');
+    try {
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Login failed');
+      }
+
+      setPassword('');
+      setAuthRequired(false);
+      setLoading(true);
+      await fetchMessages();
+    } catch (err) {
+      setLoginError(err instanceof Error ? err.message : 'Login failed');
+    } finally {
+      setLoggingIn(false);
+    }
+  };
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleString('en-US', {
       year: 'numeric',
@@ -217,12 +329,46 @@ export default function AdminMessages() {
     });
   };
 
+  const header = (
+    <AdminHeader>
+      <Title>📧 Contact Messages</Title>
+      <BackButton href="/">← Back to Portfolio</BackButton>
+    </AdminHeader>
+  );
+
+  if (authRequired) {
+    return (
+      <AdminContainer>
+        {header}
+        <LoginCard
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+        >
+          <h2>Admin access</h2>
+          <p>Enter the admin password to view contact messages.</p>
+          <form onSubmit={handleLogin}>
+            <LoginInput
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Admin password"
+              aria-label="Admin password"
+              autoFocus
+            />
+            {loginError && <LoginError>{loginError}</LoginError>}
+            <LoginButton type="submit" disabled={loggingIn || !password}>
+              {loggingIn ? 'Signing in…' : 'Sign in'}
+            </LoginButton>
+          </form>
+        </LoginCard>
+      </AdminContainer>
+    );
+  }
+
   return (
     <AdminContainer>
-      <AdminHeader>
-        <Title>📧 Contact Messages</Title>
-        <BackButton href="/">← Back to Portfolio</BackButton>
-      </AdminHeader>
+      {header}
 
       <Stats style={{ maxWidth: '1400px', margin: '0 auto 2rem auto' }}>
         <StatItem>
