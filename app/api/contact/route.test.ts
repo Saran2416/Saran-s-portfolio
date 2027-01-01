@@ -202,6 +202,56 @@ describe('POST /api/contact — malformed input', () => {
   });
 });
 
+describe('POST /api/contact — rate limiting', () => {
+  function postFrom(ip: string, body: unknown): NextRequest {
+    return new NextRequest('http://localhost/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip },
+      body: JSON.stringify(body),
+    });
+  }
+
+  it('returns 429 with Retry-After once the per-client limit is exceeded', async () => {
+    const { POST } = await loadRoute();
+    for (let i = 0; i < 5; i++) {
+      expect((await POST(postFrom('1.2.3.4', VALID_CONTACT))).status).toBe(201);
+    }
+
+    const blocked = await POST(postFrom('1.2.3.4', VALID_CONTACT));
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get('Retry-After')).toBeTruthy();
+    // The rejected request never reached storage.
+    expect(mocks.create).toHaveBeenCalledTimes(5);
+  });
+
+  it('counts each client IP separately', async () => {
+    const { POST } = await loadRoute();
+    for (let i = 0; i < 5; i++) {
+      await POST(postFrom('1.2.3.4', VALID_CONTACT));
+    }
+
+    const other = await POST(postFrom('5.6.7.8', VALID_CONTACT));
+    expect(other.status).toBe(201);
+  });
+
+  it('allows submissions again after the window resets', async () => {
+    const { POST } = await loadRoute();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+    try {
+      for (let i = 0; i < 5; i++) {
+        await POST(postFrom('1.2.3.4', VALID_CONTACT));
+      }
+      expect((await POST(postFrom('1.2.3.4', VALID_CONTACT))).status).toBe(429);
+
+      vi.advanceTimersByTime(10 * 60 * 1000 + 1_000);
+      expect((await POST(postFrom('1.2.3.4', VALID_CONTACT))).status).toBe(201);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe('POST /api/contact — storage', () => {
   it('saves the contact and returns 201 when MongoDB is configured', async () => {
     const { POST } = await loadRoute();

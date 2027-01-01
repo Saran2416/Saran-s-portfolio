@@ -7,7 +7,12 @@ import {
   type ContactPayload,
 } from '../../../lib/fallback-store';
 import Contact from '../../../lib/models/Contact';
+import { createRateLimiter, getClientKey } from '../../../lib/rate-limit';
 import { EMAIL_REGEX } from '../../../lib/validation';
+
+// Spam guard: 5 submissions per 10 minutes per client. Per-instance state —
+// see lib/rate-limit.ts for the caveat and the upgrade path.
+const submitLimiter = createRateLimiter(5, 10 * 60 * 1000);
 
 /** Escape user input before interpolating it into the notification email's HTML. */
 const escapeHtml = (value: string): string =>
@@ -65,6 +70,14 @@ const MAX_EMAIL_LENGTH = 254; // RFC 5321 path limit
 const MAX_MESSAGE_LENGTH = 5000;
 
 export async function POST(request: NextRequest) {
+  const limit = submitLimiter.check(getClientKey(request));
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: 'Too many submissions. Please try again later.' },
+      { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
